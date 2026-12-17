@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
+<meta name="format-detection" content="telephone=no">
+<meta name="msapplication-tap-highlight" content="no">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>4Pix1Find - Guess The Word Puzzle Game</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none;-webkit-overflow-scrolling:touch;width:100%;height:100%;overflow:hidden;position:fixed;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;background:#0a0a1a}
+body{background:#0a0a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;user-select:none;touch-action:manipulation;height:100vh;height:100dvh;width:100vw;overflow:hidden}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-2;
+  background:linear-gradient(135deg,#1e6bff 0%,#0a4ad4 25%,#1054e0 50%,#0940b8 75%,#062f8f 100%);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 38%, rgba(255,255,255,.9) 38%, rgba(255,255,255,.9) 39%, transparent 39%),
+    radial-gradient(circle at 50% 50%, transparent 18%, rgba(255,255,255,.8) 18%, rgba(255,255,255,.8) 19%, transparent 19%),
+    repeating-radial-gradient(circle at 0% 0%, transparent 0, transparent 40px, rgba(255,255,255,.7) 40px, rgba(255,255,255,.7) 41px, transparent 41px, transparent 80px),
+    repeating-radial-gradient(circle at 100% 100%, transparent 0, transparent 40px, rgba(255,255,255,.7) 40px, rgba(255,255,255,.7) 41px, transparent 41px, transparent 80px);
+  background-size:100% 100%,100% 100%,120px 120px,120px 120px;
+  background-position:center,center,0 0,100% 100%;
+  background-repeat:no-repeat,no-repeat,repeat,repeat;
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+
+html,body,*{-webkit-tap-highlight-color:transparent !important;-webkit-touch-callout:none !important}
+button,.hs-play-btn,.letter-tile,.answer-slot,.level-cell,.hs-icon-btn,.hs-dock-card,.pic-box,.diff-btn,.complete-btn,.pause-btn-option,.fail-btn-option,.ad-option-btn,.mission-claim-btn,.header-icon-btn,.modal-close,.leaderboard-close-btn,.mission-close-btn,.bot-close-btn,.pic-close-btn,.level-select-close,.ad-close-btn,.pause-btn,.icon-btn,.hs-play-ring-outer,.hs-mission-badge{-webkit-tap-highlight-color:transparent !important;-webkit-touch-callout:none !important;outline:none !important;-webkit-user-select:none !important;user-select:none !important;touch-action:manipulation !important}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes brainPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes sparkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes dots{0%,20%{content:"."}40{content:".."}60%,100%{content:"..."}}
+@keyframes slideUpFade{from{opacity:0;transform:translate3d(0,15px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
+@keyframes slideDown{from{opacity:0;transform:translate3d(0,-20px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.1)}70%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+@keyframes confettiFall{0%{transform:translate3d(0,-100px,0) rotate(0deg);opacity:1}100%{transform:translate3d(0,100vh,0) rotate(720deg);opacity:0}}
+@keyframes timerWarning{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes slotPop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes hintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)) drop-shadow(0 0 20px rgba(0,200,255,.5))}50%{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)) drop-shadow(0 0 30px rgba(0,220,255,.8))}}
+@keyframes playPulseOuter{0%{transform:scale(.85);opacity:.7}70%{opacity:0}100%{transform:scale(1.35);opacity:0}}
+@keyframes playBtnPulse{0%,100%{box-shadow:0 0 30px rgba(0,255,255,.7)}50%{box-shadow:0 0 45px rgba(0,255,255,.9)}}
+@keyframes wrongShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-8px,0,0)}40%{transform:translate3d(8px,0,0)}60%{transform:translate3d(-6px,0,0)}80%{transform:translate3d(4px,0,0)}}
+@keyframes correctShake{0%,100%{transform:scale(1.03)}25%{transform:scale(1.08) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}75%{transform:scale(1.08) rotate(-1deg)}}
+@keyframes musicNote1{0%,100%{transform:translate3d(0,0,0) rotate(0deg);opacity:.6}50%{transform:translate3d(0,-15px,0) rotate(10deg);opacity:1}}
+@keyframes musicNote2{0%,100%{transform:translate3d(0,0,0) rotate(0deg);opacity:.5}50%{transform:translate3d(0,-20px,0) rotate(-8deg);opacity:1}}
+
+.hs-play-btn,.pic-box,.letter-tile,.answer-slot{transform:translateZ(0)}
+
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:clamp(12px,2.5vh,25px);position:relative;padding:20px;background:transparent;overflow:hidden;z-index:1;contain:layout style paint}
+.loading-screen.hidden{display:none !important}
+.loading-screen.hidden *{animation:none !important}
+.loading-screen > *{position:relative;z-index:1}
+.loading-header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.check-iq-text{font-size:clamp(1.4rem,5vw,1.8rem);font-weight:900;color:#00ffff;letter-spacing:2px;text-transform:uppercase}
+.check-iq-subtitle{font-size:clamp(.65rem,2vw,.75rem);color:#8a2be2;letter-spacing:3px;font-weight:600}
+.brain-container{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(120px,30vw,160px);height:clamp(120px,30vw,160px)}
+.brain-emoji{font-size:clamp(60px,16vw,80px);z-index:3;position:relative}
+.brain-ring{display:none}
+.sparkle-dot{display:none}
+.loading-bar-section{display:flex;flex-direction:column;align-items:center;gap:8px;width:75%;max-width:280px}
+.loading-bar-outer{width:100%;height:8px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
+.loading-bar-inner{height:100%;background:#00ffff;border-radius:10px;width:0%;will-change:width}
+.loading-percentage{font-size:clamp(1.1rem,4vw,1.4rem);font-weight:900;color:#00ffff}
+.loading-text{font-size:clamp(.6rem,1.8vw,.7rem);color:#8a2be2;letter-spacing:2px;font-weight:600}
+.loading-dots::after{content:"...";animation:dots 1.5s steps(3,end) infinite}
+.loading-footer{display:flex;flex-direction:column;align-items:center;gap:4px}
+.made-by-text{font-size:clamp(.5rem,1.6vw,.6rem);color:#666;letter-spacing:2px;font-weight:600;text-transform:uppercase}
+.adg-studio-text{font-size:clamp(.7rem,2.2vw,.85rem);font-weight:900;letter-spacing:3px;color:#00ffff;text-transform:uppercase}
+.footer-divider{width:50px;height:2px;background:#8a2be2;border-radius:2px}
+
+.start-screen{display:none;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom)) 16px;animation:fadeIn .5s ease;overflow:hidden;position:relative;background:transparent;z-index:1}
+.start-screen.visible{display:flex !important}
+.start-screen > *{position:relative;z-index:1}
+.hs-top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;z-index:10;animation:slideDown .5s ease .1s both;position:relative}
+.hs-coin-counter{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;background:linear-gradient(135deg,rgba(255,215,0,.25),rgba(255,140,0,.15));border:2px solid rgba(255,215,0,.6);border-radius:24px;box-shadow:0 4px 15px rgba(255,215,0,.3)}
+.hs-coin-icon{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8b0 0%,#ffd700 40%,#d4a017 100%);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#7a5200;box-shadow:0 2px 6px rgba(255,215,0,.5);flex-shrink:0}
+.hs-coin-value{font-size:clamp(.9rem,3.5vw,1.05rem);font-weight:900;color:#ffd700;letter-spacing:.5px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.hs-icon-group{display:flex;gap:8px;align-items:center}
+.hs-icon-btn{width:clamp(38px,11vw,44px);height:clamp(38px,11vw,44px);border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),rgba(100,180,255,.2));border:2px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.8vw,19px);cursor:pointer;color:#fff;box-shadow:0 0 12px rgba(0,200,255,.5);flex-shrink:0;transition:transform .12s ease}
+.hs-icon-btn:active{transform:scale(.88)}
+.hs-center-block{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,40px);width:100%;z-index:5;padding:10px 0;position:relative}
+.hs-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeIn .6s ease .2s both;position:relative}
+.hs-logo{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:900;letter-spacing:2px;line-height:1;background:linear-gradient(180deg,#ffffff 0%,#b8e0ff 25%,#4dc9ff 50%,#8a2be2 85%,#5a1a9a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)) drop-shadow(0 0 20px rgba(0,200,255,.7));position:relative;animation:logoGlow 3s ease-in-out infinite}
+.hs-logo-sub{font-size:clamp(.62rem,2.2vw,.78rem);color:#e0d0ff;letter-spacing:4px;font-weight:700;text-transform:uppercase;text-shadow:0 0 12px rgba(200,150,255,.8);opacity:.95}
+.hs-play-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(160px,46vw,200px);height:clamp(160px,46vw,200px);margin-top:clamp(4px,1.5vh,14px)}
+.hs-play-ring-outer{position:absolute;inset:-12%;border-radius:50%;border:2px solid rgba(255,255,255,.3);animation:playPulseOuter 2.5s ease-out infinite;pointer-events:none}
+.hs-play-ring-outer:nth-child(2){animation-delay:.8s;border-color:rgba(200,220,255,.3)}
+.hs-play-ring-outer:nth-child(3){animation-delay:1.6s;border-color:rgba(255,255,255,.2)}
+.hs-play-btn{position:relative;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#00ffff 0%,#4dc9ff 25%,#8a2be2 70%,#5a1a9a 100%);border:5px solid rgba(255,255,255,.45);color:#fff;font-size:clamp(1.6rem,5.5vw,2.1rem);font-weight:900;letter-spacing:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,255,255,.8),0 0 60px rgba(138,43,226,.6);z-index:3;text-shadow:0 2px 6px rgba(0,0,0,.4);animation:playBtnPulse 2s ease-in-out infinite;transition:transform .12s ease}
+.hs-play-btn:active{transform:scale(.93)}
+.hs-bottom-dock{width:100%;display:flex;gap:clamp(8px,2.5vw,12px);z-index:10;animation:slideUpFade .6s ease .35s both;padding-bottom:4px}
+.hs-dock-card{flex:1;min-width:0;aspect-ratio:1/1.05;border-radius:18px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s ease}
+.hs-dock-card:active{transform:scale(.94)}
+.hs-dock-icon{font-size:clamp(1.6rem,6vw,2rem);line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));position:relative;z-index:1}
+.hs-dock-label{font-size:clamp(.55rem,1.9vw,.66rem);font-weight:900;letter-spacing:.3px;text-transform:uppercase;line-height:1.1;text-align:center;position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hs-card-green{background:linear-gradient(160deg,rgba(0,255,136,.3) 0%,rgba(0,180,90,.15) 100%);border-color:rgba(0,255,136,.7);box-shadow:0 4px 18px rgba(0,255,136,.35);color:#00ff88}
+.hs-card-green .hs-dock-label{color:#00ff88;text-shadow:0 0 8px rgba(0,255,136,.6)}
+.hs-card-gold{background:linear-gradient(160deg,rgba(255,215,0,.3) 0%,rgba(255,140,0,.15) 100%);border-color:rgba(255,215,0,.7);box-shadow:0 4px 18px rgba(255,215,0,.35);color:#ffd700}
+.hs-card-gold .hs-dock-label{color:#ffd700;text-shadow:0 0 8px rgba(255,215,0,.6)}
+.hs-card-magenta{background:linear-gradient(160deg,rgba(255,0,255,.3) 0%,rgba(180,0,200,.15) 100%);border-color:rgba(255,0,255,.7);box-shadow:0 4px 18px rgba(255,0,255,.35);color:#ff00ff}
+.hs-card-magenta .hs-dock-label{color:#ff00ff;text-shadow:0 0 8px rgba(255,0,255,.6)}
+.hs-mission-badge{position:absolute;top:4px;right:4px;background:#ff0044;color:#fff;font-size:clamp(.55rem,1.7vw,.65rem);font-weight:900;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(255,0,68,.7);padding:0 4px;z-index:2;line-height:1}
+.hs-mission-badge.hidden{display:none}
+
+.mission-modal-overlay,.leaderboard-modal-overlay,.bot-setup-overlay,.level-select-overlay,.pic-modal-overlay,.pause-overlay,.fail-overlay,.level-complete-overlay,.modal-overlay,.ad-modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:4000;justify-content:center;align-items:center;padding:15px;background:linear-gradient(135deg,#1e6bff 0%,#0a4ad4 25%,#1054e0 50%,#0940b8 75%,#062f8f 100%)}
+.mission-modal-overlay.active,.leaderboard-modal-overlay.active,.bot-setup-overlay.active,.level-select-overlay.active,.pic-modal-overlay.active,.pause-overlay.active,.fail-overlay.active,.level-complete-overlay.active,.modal-overlay.active,.ad-modal-overlay.active{display:flex !important}
+
+.mission-modal-box,.leaderboard-modal-box,.bot-setup-box,.level-select-box,.pic-modal-box,.pause-box,.fail-box,.level-complete-box,.modal-box,.ad-modal-box{background:linear-gradient(135deg,rgba(10,30,80,.95),rgba(20,50,120,.9));border-radius:24px;position:relative;box-shadow:0 0 20px rgba(0,100,255,.3)}
+
+.mission-modal-box{padding:20px 16px 16px;max-width:440px;width:100%;max-height:92vh;text-align:center;border:2px solid rgba(0,255,136,.4);display:flex;flex-direction:column;overflow:hidden}
+.mission-modal-title{font-size:clamp(1.2rem,4.5vw,1.5rem);font-weight:900;color:#00ff88;margin-bottom:4px;letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,136,.6);flex-shrink:0}
+.mission-modal-subtitle{font-size:clamp(.7rem,2vw,.8rem);color:#a0c0ff;font-weight:600;margin-bottom:14px;flex-shrink:0}
+.mission-close-btn{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;z-index:10}
+.mission-day-bar{display:flex;justify-content:center;gap:6px;margin-bottom:14px;flex-shrink:0;flex-wrap:wrap}
+.mission-day-chip{padding:6px 10px;border-radius:12px;font-size:clamp(.62rem,1.8vw,.72rem);font-weight:700;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);color:#a0c0ff;letter-spacing:.5px}
+.mission-day-chip.today{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,.2);box-shadow:0 0 10px rgba(0,255,136,.5)}
+.mission-day-chip.done{border-color:#ffd700;color:#ffd700;background:rgba(255,215,0,.15)}
+.mission-scroll{overflow-y:auto;flex:1;min-height:0;padding:4px 2px}
+.mission-scroll::-webkit-scrollbar{width:5px}
+.mission-scroll::-webkit-scrollbar-thumb{background:rgba(0,255,136,.5);border-radius:3px}
+.mission-list{display:flex;flex-direction:column;gap:10px}
+.mission-card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;text-align:left;position:relative;display:flex;flex-direction:column;gap:8px}
+.mission-card.completed{border-color:#00ff88;background:linear-gradient(135deg,rgba(0,255,136,.2),rgba(0,204,102,.12));box-shadow:0 0 12px rgba(0,255,136,.4)}
+.mission-card.claimed{border-color:#ffd700;background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.12));opacity:.85}
+.mission-card-header{display:flex;align-items:center;gap:8px}
+.mission-icon{font-size:24px;flex-shrink:0}
+.mission-info{flex:1;min-width:0}
+.mission-name{font-size:clamp(.8rem,2.3vw,.9rem);font-weight:700;color:#fff;line-height:1.2}
+.mission-reward{font-size:clamp(.65rem,1.9vw,.72rem);color:#ffd700;font-weight:700;margin-top:3px}
+.mission-progress-bar{width:100%;height:8px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;position:relative}
+.mission-progress-fill{height:100%;background:linear-gradient(90deg,#00ff88,#00cc66);border-radius:6px;transition:width .3s ease}
+.mission-card.completed .mission-progress-fill{background:linear-gradient(90deg,#ffd700,#ff8c00)}
+.mission-progress-text{font-size:clamp(.6rem,1.8vw,.68rem);color:#a0c0ff;font-weight:600;text-align:right}
+.mission-claim-btn{padding:8px 14px;border-radius:14px;border:none;font-size:clamp(.72rem,2.1vw,.8rem);font-weight:900;cursor:pointer;letter-spacing:.5px;background:linear-gradient(135deg,#00ff88,#00cc66);color:#1a1a2e;box-shadow:0 4px 12px rgba(0,255,136,.5);transition:transform .12s ease;width:100%;margin-top:4px}
+.mission-claim-btn:active{transform:scale(.95)}
+.mission-status-badge{position:absolute;top:10px;right:10px;font-size:clamp(.6rem,1.8vw,.68rem);font-weight:900;padding:3px 8px;border-radius:10px;background:rgba(0,255,136,.3);color:#00ff88;border:1.5px solid #00ff88}
+.mission-card.claimed .mission-status-badge{background:rgba(255,215,0,.3);color:#ffd700;border-color:#ffd700}
+.mission-timer-note{font-size:clamp(.6rem,1.8vw,.7rem);color:#a0c0ff;font-weight:600;text-align:center;margin-top:10px;flex-shrink:0;padding:6px;background:rgba(0,0,0,.25);border-radius:10px}
+
+.leaderboard-modal-box{padding:20px 16px 16px;max-width:440px;width:100%;max-height:92vh;text-align:center;border:2px solid rgba(255,215,0,.5);display:flex;flex-direction:column;overflow:hidden}
+.leaderboard-modal-title{font-size:clamp(1.2rem,4.5vw,1.5rem);font-weight:900;color:#ffd700;margin-bottom:4px;letter-spacing:2px;text-shadow:0 0 12px rgba(255,215,0,.7);flex-shrink:0}
+.leaderboard-modal-subtitle{font-size:clamp(.7rem,2vw,.8rem);color:#a0c0ff;font-weight:600;margin-bottom:14px;flex-shrink:0}
+.leaderboard-close-btn{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;z-index:10}
+.leaderboard-scroll{overflow-y:auto;flex:1;min-height:0;padding:4px 2px}
+.leaderboard-scroll::-webkit-scrollbar{width:5px}
+.leaderboard-scroll::-webkit-scrollbar-thumb{background:rgba(255,215,0,.5);border-radius:3px}
+.leaderboard-list{display:flex;flex-direction:column;gap:8px}
+.leaderboard-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);border-radius:14px}
+.leaderboard-row.me{background:linear-gradient(135deg,rgba(0,255,255,.25),rgba(138,43,226,.25));border-color:#00ffff;box-shadow:0 0 15px rgba(0,255,255,.5)}
+.leaderboard-row.top1{background:linear-gradient(135deg,rgba(255,215,0,.35),rgba(255,140,0,.25));border-color:#ffd700;box-shadow:0 0 15px rgba(255,215,0,.6)}
+.leaderboard-row.top2{background:linear-gradient(135deg,rgba(220,220,220,.3),rgba(180,180,180,.2));border-color:#e0e0e0}
+.leaderboard-row.top3{background:linear-gradient(135deg,rgba(220,150,80,.3),rgba(200,120,60,.2));border-color:#e0a060}
+.leaderboard-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.85rem,2.5vw,1rem);flex-shrink:0;background:rgba(255,255,255,.15);color:#e0e0ff}
+.leaderboard-row.top1 .leaderboard-rank{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e}
+.leaderboard-row.top2 .leaderboard-rank{background:linear-gradient(135deg,#e0e0e0,#a0a0a0);color:#1a1a2e}
+.leaderboard-row.top3 .leaderboard-rank{background:linear-gradient(135deg,#cd7f32,#a0602a);color:#fff}
+.leaderboard-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.15);flex-shrink:0}
+.leaderboard-info{flex:1;text-align:left;min-width:0}
+.leaderboard-name{font-size:clamp(.8rem,2.3vw,.92rem);font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leaderboard-row.me .leaderboard-name{color:#00ffff}
+.leaderboard-row.top1 .leaderboard-name{color:#ffd700}
+.leaderboard-levels{font-size:clamp(.6rem,1.8vw,.7rem);color:#c0d0ff;font-weight:600;margin-top:2px}
+.leaderboard-score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.leaderboard-score-value{font-size:clamp(1rem,3vw,1.15rem);font-weight:900;color:#ffd700;line-height:1}
+.leaderboard-row.me .leaderboard-score-value{color:#00ffff}
+.leaderboard-score-label{font-size:clamp(.55rem,1.5vw,.62rem);color:#a0b0e0;font-weight:600}
+.leaderboard-mine-box{margin-top:12px;padding:12px;background:linear-gradient(135deg,rgba(0,255,255,.2),rgba(138,43,226,.2));border:2px solid #00ffff;border-radius:16px;flex-shrink:0;display:flex;align-items:center;gap:10px}
+.leaderboard-mine-box .leaderboard-rank{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#1a1a2e}
+
+.bot-setup-box{padding:28px 22px 22px;max-width:380px;width:100%;text-align:center;border:2px solid rgba(255,0,255,.5);max-height:90vh;overflow-y:auto}
+.bot-setup-icon{font-size:60px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+.bot-setup-title{font-size:1.6rem;font-weight:900;color:#ff00ff;margin-bottom:8px;text-shadow:0 0 12px rgba(255,0,255,.7);letter-spacing:2px}
+.bot-setup-subtitle{font-size:.85rem;color:#c0d0ff;margin-bottom:20px;font-weight:600;line-height:1.5}
+.bot-difficulty-options{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:16px}
+.diff-btn{padding:18px 20px;border-radius:22px;border:none;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:1.5px;transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;text-transform:uppercase}
+.diff-btn:active{transform:scale(.96)}
+.diff-btn .diff-left{display:flex;align-items:center;gap:12px}
+.diff-btn .diff-emoji{font-size:26px}
+.diff-btn .diff-label{font-size:1.1rem}
+.btn-diff-low{background:linear-gradient(135deg,#00ff88,#00cc66);color:#1a1a2e;box-shadow:0 6px 18px rgba(0,255,136,.5)}
+.btn-diff-medium{background:linear-gradient(135deg,#ffcc00,#ff8c00);color:#1a1a2e;box-shadow:0 6px 18px rgba(255,204,0,.5)}
+.btn-diff-hard{background:linear-gradient(135deg,#ff0044,#ff3366);color:#fff;box-shadow:0 6px 18px rgba(255,0,68,.5)}
+.bot-close-btn{position:absolute;top:12px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;padding:0}
+
+.bot-scoreboard{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:400px;background:rgba(0,20,60,.6);border:2px solid rgba(0,180,255,.4);border-radius:16px;padding:clamp(6px,1.2vh,10px) 12px;gap:8px;flex-shrink:0}
+.score-player,.score-bot{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.score-label{font-size:clamp(9px,2.5vw,11px);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.score-player .score-label{color:#00ffff}
+.score-bot .score-label{color:#ff00ff}
+.score-value{font-size:clamp(1.2rem,4vw,1.6rem);font-weight:900;line-height:1}
+.score-player .score-value{color:#00ffff;text-shadow:0 0 10px rgba(0,255,255,.5)}
+.score-bot .score-value{color:#ff00ff;text-shadow:0 0 10px rgba(255,0,255,.5)}
+.score-vs{font-size:clamp(.9rem,3vw,1.2rem);font-weight:900;color:#ffd700;padding:0 8px}
+.score-bot-status{font-size:.6rem;color:#ff00ff;font-weight:600;letter-spacing:.5px;min-height:12px}
+
+.level-select-box{padding:clamp(16px,3vh,24px) clamp(12px,3vw,20px);max-width:440px;width:100%;max-height:92vh;text-align:center;border:2px solid rgba(0,255,136,.5);display:flex;flex-direction:column;overflow:hidden}
+.level-select-title{font-size:clamp(1.2rem,4vw,1.5rem);font-weight:900;color:#00ff88;margin-bottom:4px;letter-spacing:1px;text-shadow:0 0 12px rgba(0,255,136,.6);flex-shrink:0}
+.level-select-subtitle{font-size:clamp(.7rem,2vw,.8rem);color:#a0c0ff;font-weight:600;margin-bottom:12px;flex-shrink:0}
+.level-stats{display:flex;justify-content:center;gap:8px;margin-bottom:12px;flex-shrink:0;flex-wrap:wrap}
+.stat-chip{background:rgba(0,0,0,.3);border:2px solid rgba(0,255,255,.4);border-radius:14px;padding:4px 10px;font-size:clamp(.65rem,1.8vw,.75rem);color:#00ffff;font-weight:700}
+.stat-chip.green{border-color:rgba(0,255,136,.6);color:#00ff88}
+.stat-chip.gray{border-color:rgba(255,255,255,.3);color:#c0c0e0}
+.level-grid-scroll{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;padding:4px 2px;-webkit-overflow-scrolling:touch}
+.level-grid-scroll::-webkit-scrollbar{width:5px}
+.level-grid-scroll::-webkit-scrollbar-thumb{background:rgba(0,255,136,.5);border-radius:3px}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;padding:2px}
+.level-cell{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vw,14px);font-weight:900;cursor:pointer;transition:transform .1s ease;position:relative;border:2px solid;user-select:none}
+.level-cell:active{transform:scale(.9)}
+.level-cell.completed{background:linear-gradient(135deg,rgba(0,255,136,.35),rgba(0,204,102,.25));border-color:#00ff88;color:#00ff88;box-shadow:0 0 8px rgba(0,255,136,.5)}
+.level-cell.completed::after{content:"✓";position:absolute;top:-3px;right:-3px;background:#00ff88;color:#0a0a1a;width:14px;height:14px;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.level-cell.current{background:linear-gradient(135deg,rgba(0,255,255,.4),rgba(138,43,226,.4));border-color:#00ffff;color:#00ffff;box-shadow:0 0 12px rgba(0,255,255,.7);animation:hintPulse 1.5s ease infinite}
+.level-cell.locked{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.15);color:#7080a0;cursor:not-allowed;pointer-events:none}
+.level-select-close{position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;flex:none}
+
+.pic-modal-box{padding:28px 22px 22px;max-width:380px;width:100%;text-align:center;border:2px solid rgba(255,215,0,.5);max-height:90vh;overflow-y:auto}
+.pic-modal-icon{font-size:60px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+.pic-modal-title{font-size:1.6rem;font-weight:900;color:#ffd700;margin-bottom:8px;text-shadow:0 0 12px rgba(255,215,0,.7);letter-spacing:2px}
+.pic-modal-subtitle{font-size:.85rem;color:#ffb040;margin-bottom:16px;font-weight:600}
+.pic-modal-info{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.pic-info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,0,0,.25);border-radius:12px}
+.pic-info-label{font-size:.8rem;color:#a0b0e0;font-weight:600}
+.pic-info-value{font-size:.85rem;color:#00ffff;font-weight:700}
+.pic-close-btn{position:absolute;top:12px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;padding:0}
+
+.pic-timer-display{font-size:1.5rem;font-weight:900;color:#00ffff;letter-spacing:2px}
+.pic-timer-display.warning{color:#ff0044;animation:timerWarning .5s infinite}
+.bot-timer-display{font-size:1.2rem;font-weight:900;color:#ff00ff;letter-spacing:2px;text-align:center}
+.bot-timer-display.warning{color:#ff0044;animation:timerWarning .5s infinite}
+
+.pause-btn{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;z-index:500;color:#fff;transition:transform .12s ease;flex:none;padding:0}
+.pause-btn:active{transform:scale(.9)}
+
+.pause-box{padding:30px 22px 22px;max-width:340px;width:100%;text-align:center;border:2px solid rgba(0,255,255,.4)}
+.pause-icon{font-size:50px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+.pause-title{font-size:1.5rem;font-weight:900;color:#00ffff;margin-bottom:16px;letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,255,.6)}
+.pause-buttons{display:flex;flex-direction:column;gap:10px;width:100%}
+.pause-btn-option{padding:14px 16px;border-radius:20px;border:none;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none}
+.pause-btn-option:active{transform:scale(.96)}
+.btn-resume{background:linear-gradient(135deg,#00ff88,#00cc66);color:#1a1a2e;box-shadow:0 6px 18px rgba(0,255,136,.5)}
+.btn-home-pause{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#fff;box-shadow:0 6px 18px rgba(0,255,255,.5)}
+
+.fail-box{padding:30px 22px 22px;max-width:360px;width:100%;text-align:center;border:2px solid rgba(255,0,68,.6)}
+.fail-icon{font-size:70px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+.fail-title{font-size:1.7rem;font-weight:900;color:#ff0044;margin-bottom:8px;letter-spacing:2px;text-shadow:0 0 12px rgba(255,0,68,.7)}
+.fail-subtitle{font-size:.85rem;color:#c0d0ff;margin-bottom:20px;font-weight:600;line-height:1.5}
+.fail-buttons{display:flex;flex-direction:column;gap:10px;width:100%}
+.fail-btn-option{padding:15px 16px;border-radius:22px;border:none;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none}
+.fail-btn-option:active{transform:scale(.96)}
+.btn-restart{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;box-shadow:0 6px 18px rgba(255,215,0,.5)}
+.btn-home-fail{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#fff;box-shadow:0 6px 18px rgba(0,255,255,.5)}
+
+.game-screen{display:none;flex-direction:column;align-items:center;width:100%;height:100%;gap:clamp(4px,1vh,8px);padding:clamp(6px,1.5vh,10px) 10px;animation:fadeIn .3s ease;overflow:hidden;justify-content:space-between;position:relative;background:transparent;z-index:1}
+.game-screen.active{display:flex !important}
+.game-screen > *{position:relative;z-index:1}
+
+.header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:400px;font-size:13px;font-weight:bold;background:rgba(0,20,60,.6);padding:clamp(6px,1.2vh,10px) 12px;border-radius:16px;border:2px solid rgba(0,180,255,.4);color:#00ffff;gap:8px;flex-shrink:0}
+.header>div:first-child,.header>div:last-child{display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:55px;font-size:clamp(11px,3vw,13px)}
+.header>div:last-child{justify-content:flex-end}
+.header-actions{display:flex;gap:6px;flex:1;justify-content:center;min-width:0}
+.header-icon-btn{width:clamp(32px,9vw,38px);height:clamp(32px,9vw,38px);border-radius:50%;border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,17px);cursor:pointer;transition:transform .12s ease;padding:0;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.header-icon-btn:active{transform:scale(.88)}
+.header-icon-btn.hint-icon{background:linear-gradient(135deg,#ff9900,#ffcc00)}
+.header-icon-btn.skip-icon{background:linear-gradient(135deg,#00ff88,#00cc66)}
+.header-icon-btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.9);animation:none}
+
+.grid-container{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;width:100%;max-width:min(94vw,420px);margin:0 auto;flex-shrink:0;padding:0}
+.pic-box{width:100%;aspect-ratio:1;background:linear-gradient(135deg,#0a2a6a,#1240a0);border:3px solid #2a6aff;border-radius:14px;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 15px rgba(0,50,150,.5);transition:border-color .2s ease,background .2s ease,transform .15s ease;overflow:hidden;position:relative;font-size:0;padding:0;container-type:inline-size;contain:layout style paint}
+.pic-box::before{content:attr(data-emoji);display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:60cqw;line-height:1;text-align:center;font-variant-emoji:emoji}
+.pic-box.correct-glow{border-color:#00ff88!important;background:#0a4a2a!important;animation:correctShake .3s ease;transform:scale(1.03);box-shadow:0 0 25px rgba(0,255,136,.7)}
+.pic-box.wrong-shake{animation:wrongShake .25s ease;border-color:#ff0044!important;background:#4a0a2a!important}
+
+.input-section{display:flex;flex-direction:column;align-items:center;width:100%;gap:clamp(2px,.8vh,6px);flex-shrink:0}
+.answer-slots{display:flex;justify-content:center;gap:clamp(4px,1.5vw,6px);width:100%;max-width:min(340px,92vw);margin:clamp(2px,.8vh,8px) auto 4px;flex-wrap:wrap;min-height:clamp(42px,12vw,52px)}
+.answer-slot{width:clamp(36px,10vw,44px);height:clamp(40px,11vw,48px);background:rgba(0,150,255,.15);border:2px solid rgba(0,200,255,.6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,22px);font-weight:900;color:#00ffff;letter-spacing:1px;transition:all .15s ease;position:relative;cursor:pointer;contain:layout style paint}
+.answer-slot.filled{background:linear-gradient(135deg,rgba(0,180,255,.4),rgba(100,50,200,.4));border-color:#00d4ff;box-shadow:0 0 15px rgba(0,200,255,.6);animation:slotPop .2s ease}
+.answer-slot.filled.wrong-flash{border-color:#ff0044;background:rgba(255,0,68,.3);animation:wrongShake .3s ease}
+.answer-slot.filled.correct-flash{border-color:#00ff88;background:rgba(0,255,136,.3)}
+
+.letter-tiles{display:flex;justify-content:center;gap:clamp(5px,1.5vw,8px);width:100%;max-width:min(340px,92vw);margin:clamp(2px,.8vh,8px) auto;flex-wrap:wrap;min-height:clamp(46px,13vw,56px)}
+.letter-tile{width:clamp(38px,10.5vw,46px);height:clamp(44px,12vw,52px);background:linear-gradient(135deg,#1a4aaa,#0a2a6a);border:2px solid rgba(0,180,255,.7);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,22px);font-weight:900;color:#fff;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 12px rgba(0,50,150,.6),inset 0 -3px 0 rgba(0,0,0,.4);transition:transform .1s ease,opacity .1s ease;user-select:none;position:relative;contain:layout style paint}
+.letter-tile:active{transform:scale(.92)}
+.letter-tile.used{opacity:.25;pointer-events:none;transform:scale(.85);box-shadow:none}
+.letter-tile.hint-highlight{border-color:#ffd700;box-shadow:0 0 15px rgba(255,215,0,.7);animation:hintPulse .6s ease infinite}
+
+.msg{font-size:clamp(11px,3vw,13px);font-weight:bold;min-height:18px;text-align:center;transition:color .15s ease;padding:4px 10px;border-radius:10px;max-width:85%;line-height:1.4}
+.msg.bounce{animation:bounceIn .3s ease}
+.progress-bar{width:85%;max-width:420px;height:6px;background:rgba(0,20,60,.7);border-radius:5px;margin-top:2px;overflow:hidden;flex-shrink:0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#00d4ff,#00ffff,#00d4ff);border-radius:5px;transition:width .2s ease;box-shadow:0 0 10px rgba(0,212,255,.6)}
+.level-indicator{font-size:clamp(9px,2.5vw,10px);color:#c0d0ff;margin-top:1px;font-weight:600;flex-shrink:0}
+
+.level-complete-box{padding:28px 22px 22px;max-width:360px;width:100%;text-align:center;border:2px solid rgba(0,255,255,.3);max-height:90vh;overflow-y:auto}
+.complete-icon{font-size:70px;animation:bounceIn .25s ease;margin-bottom:6px}
+.complete-title{font-size:1.6rem;font-weight:900;color:#00ff88;letter-spacing:1px;margin-bottom:4px;text-shadow:0 0 12px rgba(0,255,136,.6)}
+.complete-subtitle{font-size:.85rem;color:#a0c0ff;margin-bottom:4px;font-weight:600}
+.complete-level-info{font-size:.75rem;color:#c0d0ff;margin-bottom:16px;letter-spacing:1px}
+.complete-coins{display:inline-block;background:linear-gradient(135deg,rgba(0,255,255,.2),rgba(138,43,226,.2));border:2px solid #00ffff;border-radius:20px;padding:6px 16px;font-size:.9rem;font-weight:700;color:#00ffff;margin-bottom:12px}
+.complete-buttons{display:flex;gap:10px;width:100%}
+.complete-btn{flex:1;padding:14px 10px;border-radius:25px;border:none;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:6px}
+.complete-btn:active{transform:scale(.94)}
+.btn-home{background:rgba(255,255,255,.15);color:#e0d0ff;border:2px solid rgba(200,150,255,.5)}
+.btn-next{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#fff;box-shadow:0 6px 18px rgba(0,255,255,.5)}
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2001;overflow:hidden}
+.confetti-piece{position:absolute;width:10px;height:10px;border-radius:3px;animation:confettiFall 1.5s linear forwards}
+
+.modal-box{padding:24px 20px;max-width:380px;width:100%;text-align:center;border:2px solid rgba(0,255,255,.3);max-height:85vh;overflow-y:auto}
+.modal-close{position:absolute;top:12px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;padding:0}
+.modal-title{font-size:1.3rem;font-weight:900;color:#00ffff;margin-bottom:16px;letter-spacing:1px}
+.modal-icon{font-size:50px;margin-bottom:10px}
+.modal-content{text-align:left;font-size:.85rem;color:#c0d0ff;line-height:1.7}
+.modal-content h3{color:#00ffff;font-size:1rem;margin:12px 0 6px}
+.modal-content ul{padding-left:20px}
+.modal-content li{margin-bottom:6px;color:#d0d8ff}
+.modal-content .emoji-bullet{display:inline-block;width:22px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.setting-label{font-size:.9rem;font-weight:600;color:#e0e8ff}
+.toggle-switch{width:50px;height:28px;background:rgba(255,255,255,.25);border-radius:14px;position:relative;cursor:pointer;transition:background .15s}
+.toggle-switch.active{background:linear-gradient(135deg,#00ffff,#8a2be2)}
+.toggle-switch::after{content:'';position:absolute;width:24px;height:24px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle-switch.active::after{left:24px}
+.music-notes-row{display:flex;justify-content:center;gap:20px;margin:8px 0}
+.music-note{font-size:24px;color:#00ffff}
+.music-note:nth-child(1){animation:musicNote1 1.5s ease-in-out infinite}
+.music-note:nth-child(2){animation:musicNote2 1.8s ease-in-out infinite .3s}
+.music-note:nth-child(3){animation:musicNote1 2s ease-in-out infinite .6s}
+
+.ad-modal-box{padding:28px 22px 22px;max-width:380px;width:100%;text-align:center;border:2px solid rgba(0,255,255,.3);max-height:85vh;overflow-y:auto}
+.ad-modal-icon{font-size:60px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+.ad-modal-title{font-size:1.4rem;font-weight:900;color:#00ffff;margin-bottom:8px;text-shadow:0 0 12px rgba(0,255,255,.6)}
+.ad-modal-text{font-size:.85rem;color:#a0c0ff;margin-bottom:18px;line-height:1.5}
+.ad-modal-options{display:flex;flex-direction:column;gap:10px;width:100%}
+.ad-option-btn{padding:14px 16px;border-radius:20px;border:none;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .12s ease;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none}
+.ad-option-btn:active{transform:scale(.96)}
+.btn-pay-coins{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#1a1a2e;box-shadow:0 6px 18px rgba(0,255,255,.5)}
+.ad-close-btn{position:absolute;top:12px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;padding:0}
+
+@media(max-height:700px){
+.hs-center-block{gap:clamp(14px,3vh,26px)}
+.hs-play-wrap{width:clamp(140px,40vw,170px);height:clamp(140px,40vw,170px)}
+.hs-logo{font-size:clamp(1.9rem,8vw,2.6rem)}
+.hs-dock-card{aspect-ratio:1/1}
+.grid-container{max-width:min(92vw,380px);gap:3px}
+.pic-box{border-width:2px;border-radius:12px}
+.answer-slot{width:clamp(30px,8.5vw,38px);height:clamp(34px,9.5vw,42px);font-size:clamp(15px,4.5vw,18px)}
+.letter-tile{width:clamp(32px,9vw,40px);height:clamp(38px,10.5vw,46px);font-size:clamp(15px,4.5vw,18px)}
+.header{padding:5px 10px}
+.header-icon-btn{width:clamp(28px,8vw,34px);height:clamp(28px,8vw,34px)}
+.msg{font-size:10px;padding:2px 8px}
+}
+@media(max-height:550px){
+.grid-container{max-width:min(85vw,320px)}
+}
+</style>
+</head>
+<body>
+
+<script>
+/* ===== FULLSCREEN HELPER (mobile) ===== */
+function goFullscreen(){
+    try{
+        var el=document.documentElement;
+        if(!document.fullscreenElement && !document.webkitFullscreenElement){
+            if(el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(function(){});}
+            else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();}
+        }
+    }catch(e){}
+}
+function exitFullscreen(){
+    try{
+        if(document.exitFullscreen && document.fullscreenElement){var p=document.exitFullscreen();if(p&&p.catch)p.catch(function(){});}
+        else if(document.webkitExitFullscreen && document.webkitFullscreenElement){document.webkitExitFullscreen();}
+    }catch(e){}
+}
+document.addEventListener('fullscreenchange',function(){setTimeout(function(){try{requestWakeLock();}catch(e){}},200);});
+document.addEventListener('webkitfullscreenchange',function(){setTimeout(function(){try{requestWakeLock();}catch(e){}},200);});
+</script>
+
+<div class="loading-screen" id="loadingScreen">
+<div class="loading-header"><div class="check-iq-text">4PIX1FIND</div><div class="check-iq-subtitle">GUESS THE WORD</div></div>
+<div class="brain-container"><div class="brain-ring"></div><div class="brain-ring"></div><div class="brain-ring"></div><div class="sparkle-dot"></div><div class="sparkle-dot"></div><div class="sparkle-dot"></div><div class="sparkle-dot"></div><div class="brain-emoji">🧠</div></div>
+<div class="loading-bar-section"><div class="loading-bar-outer"><div class="loading-bar-inner" id="loadingBar"></div></div><div class="loading-percentage" id="loadingPercent">0%</div><div class="loading-text">LOADING<span class="loading-dots"></span></div></div>
+<div class="loading-footer"><span class="made-by-text">MADE BY</span><span class="adg-studio-text">ADG STUDIO</span><div class="footer-divider"></div></div>
+</div>
+
+<div class="start-screen" id="startScreen">
+<div class="hs-top-bar">
+<div class="hs-coin-counter"><div class="hs-coin-icon">🪙</div><span class="hs-coin-value" id="hsCoinValue">1000</span></div>
+<div class="hs-icon-group">
+<button class="hs-icon-btn" onclick="claimDailyReward()" title="Daily Reward" style="background:linear-gradient(135deg,#ffd700,#ff8c00);">🎁</button>
+<button class="hs-icon-btn" onclick="openLeaderboard()" title="Leaderboard">🏆</button>
+<button class="hs-icon-btn" onclick="openAbout()" title="Help">❓</button>
+<button class="hs-icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+</div>
+</div>
+<div class="hs-center-block">
+<div class="hs-logo-wrap"><div class="hs-logo">4Pix1Find</div><div class="hs-logo-sub">GUESS THE WORD</div></div>
+<div class="hs-play-wrap">
+<div class="hs-play-ring-outer"></div><div class="hs-play-ring-outer"></div><div class="hs-play-ring-outer"></div>
+<button class="hs-play-btn" onclick="openLevelSelect()">PLAY</button>
+</div>
+</div>
+<div class="hs-bottom-dock">
+<button class="hs-dock-card hs-card-green" onclick="openMission()">
+<span class="hs-mission-badge hidden" id="missionBadge">0</span>
+<span class="hs-dock-icon">🎯</span><span class="hs-dock-label">DAILY<br>MISSION</span>
+</button>
+<button class="hs-dock-card hs-card-gold" onclick="openPicMaster()">
+<span class="hs-dock-icon">👑</span><span class="hs-dock-label">PIC<br>MASTER</span>
+</button>
+<button class="hs-dock-card hs-card-magenta" onclick="openBotSetup()">
+<span class="hs-dock-icon">🤖</span><span class="hs-dock-label">1vBOT</span>
+</button>
+</div>
+</div>
+
+<div class="mission-modal-overlay" id="missionModalOverlay">
+<div class="mission-modal-box">
+<button class="mission-close-btn" onclick="closeMission()">✕</button>
+<div class="mission-modal-title">🎯 DAILY MISSION</div>
+<div class="mission-modal-subtitle">7 Days — 3 new missions every day</div>
+<div class="mission-day-bar" id="missionDayBar"></div>
+<div class="mission-scroll"><div class="mission-list" id="missionList"></div></div>
+<div class="mission-timer-note" id="missionTimerNote">⏰ Reset in 24 hours</div>
+</div>
+</div>
+
+<div class="bot-setup-overlay" id="botSetupOverlay">
+<div class="bot-setup-box">
+<button class="bot-close-btn" onclick="closeBotSetup()">✕</button>
+<div class="bot-setup-icon">🤖</div>
+<div class="bot-setup-title">1 v BOT</div>
+<div class="bot-setup-subtitle">First to 5 points wins!<br>Choose difficulty:</div>
+<div class="bot-difficulty-options">
+<button class="diff-btn btn-diff-low" onclick="startBotGame('low')"><div class="diff-left"><span class="diff-emoji">🟢</span><span class="diff-label">LOW</span></div></button>
+<button class="diff-btn btn-diff-medium" onclick="startBotGame('medium')"><div class="diff-left"><span class="diff-emoji">🟡</span><span class="diff-label">MEDIUM</span></div></button>
+<button class="diff-btn btn-diff-hard" onclick="startBotGame('hard')"><div class="diff-left"><span class="diff-emoji">🔴</span><span class="diff-label">HARD</span></div></button>
+</div>
+</div>
+</div>
+
+<div class="level-select-overlay" id="levelSelectOverlay">
+<div class="level-select-box">
+<button class="level-select-close" onclick="closeLevelSelect()">✕</button>
+<div class="level-select-title">📊 MY PROGRESS</div>
+<div class="level-select-subtitle">Tap any unlocked level to play</div>
+<div class="level-stats">
+<span class="stat-chip green">✅ <span id="statCompleted">0</span> Done</span>
+<span class="stat-chip">🔓 <span id="statUnlocked">1</span> Unlocked</span>
+<span class="stat-chip gray">🔒 <span id="statLocked">199</span> Locked</span>
+</div>
+<div class="level-stats" style="margin-bottom:8px;">
+<span class="stat-chip green">🟢 Easy (1-50)</span>
+<span class="stat-chip" style="border-color:#ffcc00;color:#ffcc00;">🟡 Medium (51-120)</span>
+<span class="stat-chip" style="border-color:#ff0044;color:#ff0044;">🔴 Hard (121-200)</span>
+</div>
+<div class="level-grid-scroll" id="levelGridScroll"><div class="level-grid" id="levelGrid"></div></div>
+</div>
+</div>
+
+<div class="leaderboard-modal-overlay" id="leaderboardModalOverlay">
+<div class="leaderboard-modal-box">
+<button class="leaderboard-close-btn" onclick="closeLeaderboard()">✕</button>
+<div class="leaderboard-modal-title">🏆 PRACTICE LEADERBOARD</div>
+<div class="leaderboard-modal-subtitle">Practice bots — Real players coming soon!</div>
+<div class="leaderboard-scroll"><div class="leaderboard-list" id="leaderboardList"></div></div>
+<div id="myRankBox"></div>
+</div>
+</div>
+
+<div class="pic-modal-overlay" id="picModalOverlay">
+<div class="pic-modal-box">
+<button class="pic-close-btn" onclick="closePicMaster()">✕</button>
+<div class="pic-modal-icon">👑</div>
+<div class="pic-modal-title">PIC MASTER</div>
+<div class="pic-modal-subtitle">⚡ 3 Random Levels in 1 Minute ⚡</div>
+<div class="pic-modal-info">
+<div class="pic-info-row"><span class="pic-info-label">📊 Levels</span><span class="pic-info-value">3 Random Levels</span></div>
+<div class="pic-info-row"><span class="pic-info-label">⏱️ Time Limit</span><span class="pic-info-value">1 Minute (60s)</span></div>
+<div class="pic-info-row"><span class="pic-info-label">🪙 Reward</span><span class="pic-info-value">+100 Coins & +5 Pts</span></div>
+<div class="pic-info-row"><span class="pic-info-label">💡 Hint Limit</span><span class="pic-info-value">1 Time Only</span></div>
+<div class="pic-info-row"><span class="pic-info-label">⏭️ Skip Limit</span><span class="pic-info-value">1 Time Only</span></div>
+</div>
+<button class="ad-option-btn btn-pay-coins" onclick="startPicMaster()" style="background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;">🚀 START CHALLENGE</button>
+</div>
+</div>
+
+<div class="game-screen" id="gameScreen">
+<div class="header" id="normalHeader">
+<div>🏆 <span id="level-display">1</span></div>
+<div class="header-actions">
+<button class="header-icon-btn hint-icon" id="hintBtn" onclick="giveHint()">💡</button>
+<button class="header-icon-btn skip-icon" id="skipBtn" onclick="skipLevel()">⏭️</button>
+</div>
+<div>🪙 <span id="score-display">50</span></div>
+</div>
+<div class="bot-scoreboard" id="botScoreboard" style="display:none;">
+<div class="score-player"><div class="score-label">🧑 YOU</div><div class="score-value" id="playerScore">0</div></div>
+<div class="score-vs">VS</div>
+<div class="score-bot"><div class="score-label">🤖 BOT</div><div class="score-value" id="botScore">0</div><div class="score-bot-status" id="botStatus">Waiting...</div></div>
+</div>
+<div id="picHud" style="display:none;width:100%;text-align:center;"><div class="pic-timer-display" id="picTimer">60</div></div>
+<div id="botHud" style="display:none;width:100%;text-align:center;"><div class="bot-timer-display" id="botTimer">15</div></div>
+<div class="grid-container">
+<div class="pic-box" id="p1" data-emoji="❓">❓</div>
+<div class="pic-box" id="p2" data-emoji="❓">❓</div>
+<div class="pic-box" id="p3" data-emoji="❓">❓</div>
+<div class="pic-box" id="p4" data-emoji="❓">❓</div>
+</div>
+<div class="input-section">
+<div class="answer-slots" id="answerSlots"></div>
+<div class="letter-tiles" id="letterTiles"></div>
+<div class="msg" id="message"></div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+<div class="level-indicator" id="level-indicator">1 / 200</div>
+</div>
+
+<button class="pause-btn" id="pauseBtn" onclick="openPause()" style="display:none;">⏸️</button>
+
+<div class="pause-overlay" id="pauseOverlay">
+<div class="pause-box">
+<div class="pause-icon">⏸️</div><div class="pause-title">PAUSED</div>
+<div class="pause-buttons">
+<button class="pause-btn-option btn-resume" onclick="resumeGame()">▶️ RESUME</button>
+<button class="pause-btn-option btn-home-pause" onclick="goToHomeFromPause()">🏠 HOME</button>
+</div>
+</div>
+</div>
+
+<div class="fail-overlay" id="failOverlay">
+<div class="fail-box">
+<div class="fail-icon">⏰</div><div class="fail-title">TIME'S UP!</div>
+<div class="fail-subtitle">PIC Master Challenge Failed!<br>Do you want to try again?</div>
+<div class="fail-buttons">
+<button class="fail-btn-option btn-restart" onclick="restartPicMaster()">🔄 RESTART</button>
+<button class="fail-btn-option btn-home-fail" onclick="goToHomeFromFail()">🏠 HOME</button>
+</div>
+</div>
+</div>
+
+<div class="level-complete-overlay" id="levelCompleteOverlay">
+<div class="confetti-container" id="confettiContainer"></div>
+<div class="level-complete-box">
+<div class="complete-icon">🎉</div><div class="complete-title" id="completeTitle">LEVEL COMPLETE!</div>
+<div class="complete-subtitle" id="completeAnswer">Answer: BANK</div>
+<div class="complete-level-info" id="completeLevelInfo">Level 1 Completed</div>
+<div class="complete-coins" id="completeCoins">🪙 +20 Coins</div>
+<button onclick="shareScore()" style="background:linear-gradient(135deg,#00ff88,#00cc66);color:#1a1a2e;padding:8px 20px;border:none;border-radius:20px;font-size:.8rem;font-weight:bold;margin-bottom:12px;cursor:pointer;">📤 Share Score</button>
+<div class="complete-buttons" id="completeButtons">
+<button class="complete-btn btn-home" onclick="goToHome()">🏠 Home</button>
+<button class="complete-btn btn-next" onclick="goToNextLevel()">▶ Next Level</button>
+</div>
+</div>
+</div>
+
+<div class="ad-modal-overlay" id="adModalOverlay">
+<div class="ad-modal-box">
+<button class="ad-close-btn" onclick="closeAdModal()">✕</button>
+<div class="ad-modal-icon" id="adModalIcon">💡</div>
+<div class="ad-modal-title" id="adModalTitle">GET HINT</div>
+<div class="ad-modal-text" id="adModalText">Use 30 coins to continue:</div>
+<div class="ad-modal-options"><button class="ad-option-btn btn-pay-coins" onclick="payWithCoins()">🪙 Use 30 Coins</button></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="aboutModal">
+<div class="modal-box">
+<button class="modal-close" onclick="closeAbout()">✕</button>
+<div class="modal-icon">📖</div><div class="modal-title">HOW TO PLAY</div>
+<div class="modal-content">
+<h3>🎯 Game Rules</h3><ul>
+<li><span class="emoji-bullet">🖼️</span> You will see 4 images</li>
+<li><span class="emoji-bullet">🔍</span> Find the common word hidden in all 4 images</li>
+<li><span class="emoji-bullet">🔤</span> Tap the letter tiles below to form the correct word</li>
+<li><span class="emoji-bullet">✅</span> Correct answer gives +20 coins & +1 point</li>
+</ul>
+<h3>🎯 DAILY MISSION</h3><ul>
+<li><span class="emoji-bullet">📅</span> 7 days of missions — 3 new every day</li>
+<li><span class="emoji-bullet">⏰</span> A new day unlocks every 24 hours</li>
+<li><span class="emoji-bullet">🪙</span> Complete missions to earn coins & points</li>
+</ul>
+<h3>🤖 1vBot Mode</h3><ul>
+<li><span class="emoji-bullet">⚡</span> Race against the bot — first to 5 points wins</li>
+<li><span class="emoji-bullet">🏆</span> Win to get +5 leaderboard points</li>
+</ul>
+<h3>👑 PIC MASTER</h3><ul>
+<li><span class="emoji-bullet">⚡</span> Solve 3 random levels in just 1 minute</li>
+<li><span class="emoji-bullet">🪙</span> Complete it to earn +100 coins & +5 points</li>
+</ul>
+<h3>🏆 PRACTICE LEADERBOARD</h3><ul>
+<li><span class="emoji-bullet">🥇</span> You start with 0 points</li>
+<li><span class="emoji-bullet">📊</span> Level complete: +1 | Bot win: +5 | Pic Master: +5</li>
+<li><span class="emoji-bullet">🤖</span> These are practice bots — Real players coming soon!</li>
+</ul>
+<p style="text-align:center;margin-top:14px;color:#00ffff;font-weight:700;">🎉 ALL THE BEST! 🎉</p>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+<div class="modal-box">
+<button class="modal-close" onclick="closeSettings()">✕</button>
+<div class="modal-icon">⚙️</div><div class="modal-title">SETTINGS</div>
+<div class="music-notes-row"><span class="music-note">🎵</span><span class="music-note">🎶</span><span class="music-note">🎵</span></div>
+<div class="modal-content">
+<div class="setting-row"><span class="setting-label">🎵 Background Music</span><div class="toggle-switch active" id="musicToggle" onclick="toggleMusic()"></div></div>
+<div class="setting-row"><span class="setting-label">🔊 Sound Effects</span><div class="toggle-switch active" id="soundToggle" onclick="toggleSound()"></div></div>
+<div class="setting-row"><span class="setting-label">📳 Vibration</span><div class="toggle-switch active" id="vibeToggle" onclick="toggleVibe()"></div></div>
+<div class="setting-row">
+<span class="setting-label">⭐ Rate Game</span>
+<button onclick="rateGame()" style="background:#ffd700;color:#1a1a2e;border:none;padding:8px 16px;border-radius:12px;font-weight:bold;cursor:pointer;">RATE</button>
+</div>
+<div class="setting-row">
+<span class="setting-label">📤 Share Game</span>
+<button onclick="shareGame()" style="background:#00ff88;color:#1a1a2e;border:none;padding:8px 16px;border-radius:12px;font-weight:bold;cursor:pointer;">SHARE</button>
+</div>
+<div class="setting-row" style="border:none;">
+<span class="setting-label">📄 Privacy Policy</span>
+<a href="privacy.html" target="_blank" style="color:#00ffff;font-size:.8rem;text-decoration:none;">VIEW</a>
+</div>
+<div class="setting-row" style="border:none;">
+<span class="setting-label">💾 Export Progress</span>
+<button onclick="exportProgress()" style="background:#00ffff;color:#1a1a2e;border:none;padding:8px 16px;border-radius:12px;font-weight:bold;cursor:pointer;">COPY</button>
+</div>
+<p style="text-align:center;margin-top:16px;font-size:.7rem;color:#a0b0e0;">Made with ❤️ by <b>ADG STUDIO</b></p>
+<p style="text-align:center;font-size:.65rem;color:#8090c0;">Version 1.0 | Age Rating: Everyone (3+)</p>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="tutorialModal">
+<div class="modal-box" style="max-width:320px;">
+<div class="modal-icon">👋</div>
+<div class="modal-title">WELCOME!</div>
+<div class="modal-content" style="text-align:center;">
+<p style="margin-bottom:12px;">Look at 4 pictures and guess the common word!</p>
+<p style="margin-bottom:12px;">🔤 Tap letter tiles to form your answer</p>
+<p style="margin-bottom:16px;">✅ Correct = +20 Coins</p>
+<button onclick="closeTutorial()" style="background:linear-gradient(135deg,#00ffff,#8a2be2);color:#fff;padding:12px 30px;border:none;border-radius:20px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;">GOT IT! 👍</button>
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+
+/* ===== LEVELS ===== */
+const levels = [
+{p:["💰","🏦","💳","🐖"],a:"BANK",h:"Where you deposit & withdraw cash"},
+{p:["⏰","☀️","🐓","☕"],a:"MORNING",h:"Time when sun rises"},
+{p:["💧","🌧️","🥛","🌊"],a:"WATER",h:"Clear liquid we drink daily"},
+{p:["📕","✏️","🎒","🏫"],a:"SCHOOL",h:"Place where children study"},
+{p:["🚗","🚌","🚲","🚂"],a:"VEHICLE",h:"Car, bus, bike are types of this"},
+{p:["🍎","🍌","🍇","🍓"],a:"FRUIT",h:"Apple, banana are types of this"},
+{p:["🐶","🐱","🦁","🐘"],a:"ANIMAL",h:"Dog, cat, lion are types of this"},
+{p:["🌳","🌱","🌿","🍀"],a:"PLANT",h:"Green living thing that grows"},
+{p:["🍕","🍔","🍿","🍩"],a:"FOOD",h:"Pizza, burger are types of this"},
+{p:["💻","📱","⌨️","🖱️"],a:"COMPUTER",h:"Laptop, PC for work & internet"},
+{p:["⚽","🏏","🏀","🎾"],a:"GAME",h:"Football, cricket are types of this"},
+{p:["👕","👖","👗","🥼"],a:"CLOTHES",h:"Shirt, pants we wear on body"},
+{p:["👨‍⚕️","👩‍🏫","👮","🍳"],a:"JOB",h:"Doctor, teacher, police all have this"},
+{p:["🏠","🏢","🏰","⛺"],a:"HOUSE",h:"Building where family lives"},
+{p:["🌹","🌻","🌷","🌸"],a:"FLOWER",h:"Rose, sunflower are types of this"},
+{p:["🌙","⭐","🦉","🛌"],a:"NIGHT",h:"Dark time when moon comes out"},
+{p:["🔥","☀️","🌶️","🌋"],a:"HOT",h:"Very high temperature"},
+{p:["❄️","🍦","🧊","⛄"],a:"COLD",h:"Low temperature, ice is this"},
+{p:["👑","🏰","⚔️","💎"],a:"KING",h:"Male ruler who wears a crown"},
+{p:["✈️","🦅","🎈","☁️"],a:"FLY",h:"Move through air like birds"},
+{p:["🐟","🐋","🐙","🦀"],a:"FISH",h:"Creatures that live in water"},
+{p:["✍️","📝","✒️","🖋️"],a:"WRITE",h:"Use pen to make words"},
+{p:["🎶","🎸","🎧","🎤"],a:"MUSIC",h:"Songs and melodies we listen to"},
+{p:["👁️","👓","🔬","🎬"],a:"SEE",h:"What you do with your eyes"},
+{p:["🏃","🚴","🚗","🐆"],a:"FAST",h:"Moving at high speed"},
+{p:["🐢","🐌","🦥","🚶"],a:"SLOW",h:"Moving at low speed"},
+{p:["🦷","🥛","✏️","🍚"],a:"WHITE",h:"Brightest color, milk and snow"},
+{p:["🖤","🕶️","🪨","🌌"],a:"BLACK",h:"Darkest color, opposite of white"},
+{p:["🗺️","🧳","📸","🎫"],a:"TRAVEL",h:"Going from place to place"},
+{p:["🪙","💵","💳","💎"],a:"MONEY",h:"Cash & coins to buy things"},
+{p:["🧪","🧬","🔭","🔬"],a:"SCIENCE",h:"Study of nature & experiments"},
+{p:["🧑‍⚕️","💊","🏥","💉"],a:"HEALTH",h:"Being fit & not sick"},
+{p:["⌚","⏳","📅","🕰️"],a:"TIME",h:"Measured in hours & minutes"},
+{p:["🥄","🍴","🍽️","🍳"],a:"KITCHEN",h:"Room where you cook food"},
+{p:["💍","💎","👑","📿"],a:"JEWELRY",h:"Rings, necklaces made of gold"},
+{p:["🔨","🪛","🔧","🪚"],a:"TOOL",h:"Hammer, screwdriver to fix things"},
+{p:["⛵","🚢","⚓","🌊"],a:"SHIP",h:"Large boat sailing on ocean"},
+{p:["🪟","🚪","🛋️","🛏️"],a:"ROOM",h:"Space inside house with walls"},
+{p:["👶","🧒","👨","🧓"],a:"LIFE",h:"Journey from birth to old age"},
+{p:["😃","😂","🥳","🎉"],a:"HAPPY",h:"Feeling of joy & celebration"},
+{p:["😢","😭","💔","😞"],a:"SAD",h:"Feeling of sorrow, crying"},
+{p:["⚡","💡","🔌","🔋"],a:"POWER",h:"Electricity & energy"},
+{p:["🧼","🧽","🧹","🚿"],a:"CLEAN",h:"Free from dirt, tidy"},
+{p:["🧱","🪵","🏗️","👷"],a:"BUILD",h:"To construct houses & structures"},
+{p:["🗣️","📢","📣","💬"],a:"SPEAK",h:"To talk & say words"},
+{p:["🔒","🔓","🔑","🗝️"],a:"LOCK",h:"Device to secure doors with key"},
+{p:["🍁","🍂","🌂","🌧️"],a:"SEASON",h:"Summer, winter are types of this"},
+{p:["🍬","🍯","🍫","🍰"],a:"SWEET",h:"Sugary taste like candy & cake"},
+{p:["🍋","🍏","🧪","🍧"],a:"SOUR",h:"Sharp taste like lemon"},
+{p:["🌍","🗺️","🌐","🚀"],a:"WORLD",h:"Our planet Earth"},
+{p:["👨‍👩‍👧‍👦","🏡","❤️","🍽️"],a:"FAMILY",h:"Parents & children together"},
+{p:["📚","📖","📘","📙"],a:"BOOK",h:"Pages with words for reading"},
+{p:["🎂","🎁","🎈","🎉"],a:"PARTY",h:"Celebration with cake & balloons"},
+{p:["🌞","🌤️","🌈","☀️"],a:"SUNNY",h:"Bright weather with sunshine"},
+{p:["👟","👠","👢","👞"],a:"SHOES",h:"Footwear you wear on feet"},
+{p:["🛏️","😴","🌙","💤"],a:"SLEEP",h:"Rest at night with closed eyes"},
+{p:["🍳","🥞","🧈","☕"],a:"BREAKFAST",h:"First meal of the day"},
+{p:["📞","💬","📧","✉️"],a:"MESSAGE",h:"Text sent to someone"},
+{p:["🎨","🖌️","🖼️","🎭"],a:"ART",h:"Painting & creative expression"},
+{p:["🚦","🛑","⚠️","🚸"],a:"SIGNAL",h:"Red, yellow, green traffic lights"},
+{p:["🧠","💡","🤔","💭"],a:"THINK",h:"Use your brain to consider"},
+{p:["🏋️","💪","🏃‍♂️","🤸"],a:"EXERCISE",h:"Physical activity for fitness"},
+{p:["🎄","🎅","🦌","🎁"],a:"CHRISTMAS",h:"Dec 25, Santa gives gifts"},
+{p:["🕯️","🪔","🎆","🍬"],a:"DIWALI",h:"Indian festival of lights"},
+{p:["🎃","👻","🕸️","🍬"],a:"HALLOWEEN",h:"Oct 31, spooky costumes"},
+{p:["🐣","🐰","🥚","🌸"],a:"EASTER",h:"Spring festival with eggs"},
+{p:["🕌","🕋","🌙","📿"],a:"PRAYER",h:"Talking to God"},
+{p:["🌈","🏳️‍🌈","❤️","🧡"],a:"RAINBOW",h:"7 colors arc in sky after rain"},
+{p:["🧲","⚙️","🔩","🪛"],a:"MACHINE",h:"Mechanical device that does work"},
+{p:["🌱","💧","☀️","🌿"],a:"GROW",h:"Plants get bigger in size"},
+{p:["🎬","🎥","🍿","🎞️"],a:"MOVIE",h:"Film you watch in cinema"},
+{p:["🎤","🎹","🥁","🎷"],a:"BAND",h:"Group of musicians playing"},
+{p:["🏖️","🌊","🩱","☀️"],a:"BEACH",h:"Sandy shore by the sea"},
+{p:["🏔️","🧗","⛷️","❄️"],a:"MOUNTAIN",h:"Very high land, Everest is one"},
+{p:["🌋","🔥","🌫️","⛰️"],a:"VOLCANO",h:"Mountain erupting hot lava"},
+{p:["🪐","⭐","🌙","☄️"],a:"SPACE",h:"Vast universe beyond Earth"},
+{p:["🧑‍🚀","🚀","🛸","🌌"],a:"ASTRONAUT",h:"Person who goes to space"},
+{p:["🦖","🦴","🌋","🌿"],a:"DINOSAUR",h:"Extinct giant reptiles"},
+{p:["🧙","🪄","🔮","✨"],a:"MAGIC",h:"Spells & tricks"},
+{p:["🏰","🐉","⚔️","🛡️"],a:"CASTLE",h:"Large royal building with towers"},
+{p:["🤖","🔌","💻","⚡"],a:"ROBOT",h:"Artificial machine that moves"},
+{p:["🦸","🦹","💥","🌃"],a:"HERO",h:"Brave person who saves people"},
+{p:["🕵️","🔍","🔎","📋"],a:"DETECTIVE",h:"Solves crimes & mysteries"},
+{p:["🧩","🎲","♟️","🀄"],a:"PUZZLE",h:"Brain game to solve"},
+{p:["🎯","🏹","🔫","🎳"],a:"TARGET",h:"The mark you aim at"},
+{p:["🏆","🥇","🥈","🥉"],a:"WINNER",h:"First place, gets gold medal"},
+{p:["📷","📸","🖼️","🎞️"],a:"PHOTO",h:"Picture taken with camera"},
+{p:["🎧","🎵","📻","🔊"],a:"AUDIO",h:"Sound you hear"},
+{p:["📺","📡","🎬","🖥️"],a:"VIDEO",h:"Moving pictures on screen"},
+{p:["🌐","🔗","📶","📧"],a:"INTERNET",h:"Connects computers worldwide"},
+{p:["🔐","🔑","🛡️","👤"],a:"SECURITY",h:"Protection from danger"},
+{p:["🚑","🏥","🩺","💊"],a:"HOSPITAL",h:"Where sick people get treated"},
+{p:["🚒","🔥","🧯","👨‍🚒"],a:"FIRE",h:"Hot flames that burn"},
+{p:["🚓","👮","🚔","🔦"],a:"POLICE",h:"Officers maintaining law"},
+{p:["✈️","🛫","🛬","🧑‍✈️"],a:"AIRPORT",h:"Where planes take off & land"},
+{p:["🚉","🚆","🛤️","🎫"],a:"STATION",h:"Where trains stop"},
+{p:["🗽","🇺🇸","🦅","🏈"],a:"AMERICA",h:"USA, Statue of Liberty country"},
+{p:["🇮🇳","🕉️","🐘","🧘"],a:"INDIA",h:"Country of Taj Mahal & yoga"},
+{p:["🗼","🍣","⛩️","🌸"],a:"JAPAN",h:"Land of sushi & cherry blossoms"},
+{p:["🗿","🏝️","🌺","🌋"],a:"ISLAND",h:"Land surrounded by water"},
+{p:["🌅","🌇","🌄","🏙️"],a:"SUNSET",h:"When sun goes down, sky turns orange"},
+{p:["🎸","🎺","🎻","🥁"],a:"INSTRUMENT",h:"Guitar, drum, piano"},
+{p:["💎","💍","👑","📿"],a:"DIAMOND",h:"Precious stone, hardest natural"},
+{p:["🏃","🏊","🚴","🤸"],a:"SPORTS",h:"Physical activities like running"},
+{p:["🍕","🍝","🍜","🍲"],a:"ITALIAN",h:"Pizza, pasta — Italy's food"},
+{p:["🐝","🍯","🌻","🌼"],a:"HONEY",h:"Sweet golden liquid made by bees"},
+{p:["🌊","🏄","🩱","🏖️"],a:"SURFING",h:"Water sport on waves"},
+{p:["🎬","🎭","🎪","🎨"],a:"ENTERTAINMENT",h:"Movies, theatre, circus"},
+{p:["🔬","🧪","💉","🩺"],a:"MEDICINE",h:"Doctor uses this to treat"},
+{p:["🧘","🕉️","☮️","🛐"],a:"MEDITATION",h:"Peaceful mind practice"},
+{p:["📱","💻","⌨️","🖱️"],a:"TECHNOLOGY",h:"Electronic devices"},
+{p:["🚀","🛰️","🌌","👨‍🚀"],a:"SPACESHIP",h:"Vehicle that goes to space"},
+{p:["🍫","🍬","🍭","🧁"],a:"CANDY",h:"Sweet treats loved by kids"},
+{p:["🐘","🦒","🦓","🦏"],a:"SAFARI",h:"African wildlife adventure"},
+{p:["🏰","👸","🤴","🐉"],a:"FAIRY TALE",h:"Story with princess, dragon"},
+{p:["🌋","🔥","💨","⛰️"],a:"ERUPTION",h:"Volcano explosion with lava"},
+{p:["🎂","🕯️","🎈","🎉"],a:"BIRTHDAY",h:"Yearly celebration with cake"},
+{p:["🌲","🌳","🌴","🎄"],a:"TREE",h:"Tall plant with trunk"},
+{p:["🍩","🍪","🧁","🎂"],a:"DESSERT",h:"Sweet food after meal"},
+{p:["🚗","🏎️","🏁","🏆"],a:"RACING",h:"Fast car competition"},
+{p:["🦁","🐯","🐆","🐅"],a:"PREDATOR",h:"Wild animal that hunts"},
+{p:["📚","🏫","🎓","👨‍🎓"],a:"EDUCATION",h:"Learning in school"},
+{p:["🌞","🌻","☀️","🌅"],a:"SUNRISE",h:"When sun comes up"},
+{p:["🎮","🕹️","🎯","🎲"],a:"VIDEO GAME",h:"Digital entertainment"},
+{p:["🏔️","🗻","⛰️","🏕️"],a:"HIKING",h:"Walking up mountains"},
+{p:["🍔","🍟","🌭","🥤"],a:"FAST FOOD",h:"Quick food like burger"},
+{p:["🐕","🦴","🎾","🏡"],a:"PET",h:"Animal kept at home"},
+{p:["🌺","🌴","🥥","🏝️"],a:"TROPICAL",h:"Hot climate place"},
+{p:["🎥","📽️","🍿","🎞️"],a:"CINEMA",h:"Place to watch movies"},
+{p:["🏋️","🤸","🤾","🏊"],a:"FITNESS",h:"Exercise to stay healthy"},
+{p:["🧑‍🍳","🍳","🔪","🥘"],a:"COOKING",h:"Making food by mixing"},
+{p:["🎹","🎻","🎺","🎷"],a:"ORCHESTRA",h:"Large group of musicians"},
+{p:["🌍","🌏","🌎","🗺️"],a:"GLOBE",h:"Round model of Earth"},
+{p:["⚽","🥅","🧤","🏟️"],a:"FOOTBALL",h:"World's most popular sport"},
+{p:["🏊","🌊","🥽","🤿"],a:"SWIMMING",h:"Moving through water"},
+{p:["💐","💒","💍","👰"],a:"WEDDING",h:"Marriage ceremony"},
+{p:["🎓","📜","🏆","🎉"],a:"GRADUATION",h:"Completing school/college"},
+{p:["🐣","🐥","🐔","🥚"],a:"CHICKEN",h:"Farm bird that gives eggs"},
+{p:["🎬","⭐","🎭","🏆"],a:"ACTOR",h:"Person who performs in movies"},
+{p:["🍇","🍷","🍇","🍾"],a:"GRAPES",h:"Small purple/green fruit"},
+{p:["🌙","🌕","🌖","🌗"],a:"MOON",h:"Natural satellite of Earth"},
+{p:["🚂","🛤️","🎫","🚉"],a:"TRAIN",h:"Vehicle that runs on tracks"},
+{p:["🧠","🎯","🎲","🧩"],a:"STRATEGY",h:"Planning to win games"},
+{p:["⛺","🔥","🌲","🏕️"],a:"CAMPING",h:"Outdoor adventure with tent"},
+{p:["🌡️","☀️","🥵","🥶"],a:"TEMPERATURE",h:"How hot or cold"},
+{p:["📖","✍️","📝","📚"],a:"WRITING",h:"Creating stories with pen"},
+{p:["🎤","🎵","🎶","🎧"],a:"SINGING",h:"Making music with voice"},
+{p:["🎨","🖌️","🖼️","🎭"],a:"PAINTING",h:"Creating art with colors"},
+{p:["🏆","🥇","🎖️","👑"],a:"CHAMPION",h:"Winner of competition"},
+{p:["🌋","🔥","☄️","🌍"],a:"EARTHQUAKE",h:"Shaking of ground"},
+{p:["📺","📻","📰","🌐"],a:"MEDIA",h:"TV, radio, news"},
+{p:["🏦","💵","📈","💹"],a:"ECONOMY",h:"Money, business, market"},
+{p:["⚖️","👨‍⚖️","🔨","📜"],a:"COURT",h:"Place where justice is served"},
+{p:["🚑","🩸","🫀","💉"],a:"SURGERY",h:"Medical operation"},
+{p:["🌡️","💊","🤒","🛌"],a:"ILLNESS",h:"Being sick with fever"},
+{p:["🚔","🚨","👮","🔫"],a:"CRIME",h:"Breaking the law"},
+{p:["🎓","🏛️","📖","🧑‍🎓"],a:"UNIVERSITY",h:"Higher education place"},
+{p:["🎤","🤝","📢","👥"],a:"SPEECH",h:"Talking to many people"},
+{p:["💡","🔬","⚙️","🧪"],a:"INVENTION",h:"Creating new things"},
+{p:["🎨","🖌️","🖼️","🧑‍🎨"],a:"ARTIST",h:"Person who creates paintings"},
+{p:["📸","🎥","🎬","🎞️"],a:"CAMERA",h:"Device to capture photos"},
+{p:["🚀","🛸","🌌","👽"],a:"ALIEN",h:"Creature from another planet"},
+{p:["🏰","👑","⚔️","🛡️"],a:"KINGDOM",h:"Land ruled by a king"},
+{p:["🌱","💧","☀️","🌿"],a:"AGRICULTURE",h:"Farming, growing crops"},
+{p:["🌊","🚢","⚓","🌉"],a:"OCEAN",h:"Large water body with ships"},
+{p:["🏝️","🌴","🥥","🌺"],a:"VACATION",h:"Holiday trip to relax"},
+{p:["🎢","🎡","🎠","🎪"],a:"AMUSEMENT PARK",h:"Place with rides & games"},
+{p:["🧑‍💻","💻","⌨️","🖥️"],a:"PROGRAMMER",h:"Person who writes code"},
+{p:["🔐","🛡️","👤","🔑"],a:"PASSWORD",h:"Secret code to protect"},
+{p:["📡","📶","🔗","🌐"],a:"NETWORK",h:"Connection between devices"},
+{p:["💾","💿","📀","🗄️"],a:"STORAGE",h:"Place to keep data safe"},
+{p:["🔋","⚡","🔌","💡"],a:"BATTERY",h:"Device that stores energy"},
+{p:["🌐","📧","💬","📱"],a:"SOCIAL MEDIA",h:"Apps like Instagram"},
+{p:["🎵","🎶","🎼","🎤"],a:"CONCERT",h:"Live music performance"},
+{p:["🏃","🏃‍♂️","🏃‍♀️","🏁"],a:"MARATHON",h:"Long running race of 42 km"},
+{p:["🥇","🥈","🥉","🏅"],a:"OLYMPICS",h:"International sports event"},
+{p:["🦸","🦹","⚡","💥"],a:"SUPERHERO",h:"Character with super powers"},
+{p:["🗺️","🧭","🌍","🏔️"],a:"ADVENTURE",h:"Exciting journey"},
+{p:["💰","🏦","💳","💰"],a:"SAVINGS",h:"Money kept aside"},
+{p:["🚗","🚕","🚙","🛣️"],a:"TAXI",h:"Vehicle for hire"},
+{p:["🎓","📚","📝","🧑‍🎓"],a:"EXAM",h:"Test to check knowledge"},
+{p:["🏥","🩺","💊","🚑"],a:"TREATMENT",h:"Medical care for sick"},
+{p:["🌲","🌳","🍃","🌱"],a:"FOREST",h:"Large area with many trees"},
+{p:["🏗️","👷","🧱","🪵"],a:"CONSTRUCTION",h:"Building houses, roads"},
+{p:["🚦","🛑","🚗","🛣️"],a:"TRAFFIC",h:"Cars moving on road"},
+{p:["💡","🧠","🤔","💭"],a:"IDEA",h:"New thought or plan"},
+{p:["🌞","🌧️","🌤️","⛅"],a:"FORECAST",h:"Prediction of weather"},
+{p:["🎨","🎭","🎬","🎤"],a:"CULTURE",h:"Traditions, arts & beliefs"},
+{p:["🏛️","📜","🗳️","🗽"],a:"GOVERNMENT",h:"System that runs a country"},
+{p:["👑","🏰","⚔️","🛡️"],a:"ROYAL",h:"Belonging to a king"},
+{p:["🌍","🌏","🌎","🗺️"],a:"CONTINENT",h:"Large land mass like Asia"},
+{p:["🏙️","🌆","🌉","🚇"],a:"CITY",h:"Large populated place"},
+{p:["🌾","🌽","🚜","🧑‍🌾"],a:"FARM",h:"Land for growing crops"},
+{p:["🦁","🐘","🦒","🦓"],a:"WILDLIFE",h:"Animals living in nature"},
+{p:["🏊","🌊","🏄","🤿"],a:"BEACH RESORT",h:"Luxury holiday place"},
+{p:["🎤","🎬","🌟","🏆"],a:"CELEBRITY",h:"Famous person, star"},
+{p:["🏆","🎖️","👑","🥇"],a:"LEGEND",h:"Great person known for achievements"}
+];
+
+/* ===== VARIABLES ===== */
+var TOTAL_LEVELS=200,MAX_INDEX=199,normalLevel=0,coins=50;
+var picMasterActive=false,picMasterInternalIndex=0,picMasterRandomLevels=[],picTimer=60,picTimerInterval=null;
+var gameScreenActive=false,adActionType=null,isProcessing=false,currentLevel=0;
+var loadingFinished=false,loadingTimer=null,gameInitialized=false,picHintUsed=false,picSkipUsed=false;
+var botActive=false,botDifficulty='medium',botPlayerScore=0,botBotScore=0;
+var botBotTimer=null,botRoundTimer=null,botNoPointsTimer=null,botRoundTime=15;
+var botAnswered=false,botPlayerAnswered=false,botCurrentLevelIdx=0,botUsedLevels={},botPointsToWin=5;
+var completedLevels={},highestUnlocked=0;
+var currentAnswer=[],currentTiles=[],correctAnswerWord="";
+var picBoxes=null,DOM={};
+var MISSION_STATE_KEY='adg_mission_state_v1',MISSION_TOTAL_DAYS=7,missionState=null;
+var lastTapTime=0,TAP_THROTTLE_MS=60,lastToastTime=0,TOAST_THROTTLE_MS=400;
+var screenWakeLock=null;
+
+/* ===== ULTRA SMOOTH TIMERS ===== */
+var rafTimerId=null;
+
+/* ===== UTILS ===== */
+function throttleTap(){var now=Date.now();if(now-lastTapTime<TAP_THROTTLE_MS)return true;lastTapTime=now;return false;}
+function safeGet(k,f){try{var v=localStorage.getItem(k);if(v===null||v===undefined)return f;var p=parseInt(v,10);if(isNaN(p)||!isFinite(p))return f;return p;}catch(e){return f;}}
+function safeSet(k,v){try{localStorage.setItem(k,String(v));}catch(e){}}
+function safeGetJSON(k,f){try{var v=localStorage.getItem(k);if(!v)return f;return JSON.parse(v);}catch(e){return f;}}
+function safeSetJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+var wakeLockRequesting=false;
+function requestWakeLock(){
+    try{
+        if('wakeLock' in navigator && !screenWakeLock && !wakeLockRequesting){
+            wakeLockRequesting=true;
+            navigator.wakeLock.request('screen').then(function(lock){
+                screenWakeLock=lock;
+                wakeLockRequesting=false;
+                lock.addEventListener('release',function(){screenWakeLock=null;});
+            }).catch(function(){wakeLockRequesting=false;});
+        }
+    }catch(e){wakeLockRequesting=false;}
+}
+function releaseWakeLock(){
+    if(screenWakeLock){try{screenWakeLock.release();}catch(e){}screenWakeLock=null;}
+    wakeLockRequesting=false;
+}
+
+document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+var lastTouchEnd=0;
+document.addEventListener('touchend',function(e){var now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now;},{passive:false});
+
+function saveGameData(){safeSet('adg_normal_level',normalLevel);safeSet('adg_game_coins',coins);safeSetJSON('adg_completed_levels',completedLevels);safeSet('adg_highest_unlocked',highestUnlocked);}
+function loadGameData(){normalLevel=Math.min(Math.max(safeGet('adg_normal_level',0),0),MAX_INDEX);coins=Math.max(safeGet('adg_game_coins',50),0);completedLevels=safeGetJSON('adg_completed_levels',{})||{};highestUnlocked=Math.min(Math.max(safeGet('adg_highest_unlocked',0),0),MAX_INDEX);for(var k in completedLevels){var ki=parseInt(k,10);if(isNaN(ki)||ki>=TOTAL_LEVELS)delete completedLevels[k];}}
+function markLevelCompleted(i){
+    if(i<0||i>=TOTAL_LEVELS)return;
+    completedLevels[String(i)]=true;
+    if(i+1>highestUnlocked&&i+1<TOTAL_LEVELS)highestUnlocked=i+1;
+    setTimeout(function(){try{saveGameData();}catch(e){}},0);
+}
+function isLevelCompleted(i){return completedLevels[String(i)]===true;}
+function isLevelUnlocked(i){if(i===0)return true;if(i<=highestUnlocked)return true;return isLevelCompleted(i);}
+function getCompletedCount(){var c=0;for(var k in completedLevels){if(completedLevels[k]===true)c++;}return c;}
+
+var LB_BOTS_KEY='adg_lb_bots_v4',LB_POINTS_KEY='adg_lb_points_v4',LB_WEEK_KEY='adg_lb_week_v4';
+var BOT_NAMES=['Bot Aarav','Bot Vivaan','Bot Aditya','Bot Diya','Bot Ishaan','Bot Ananya','Bot Kabir','Bot Saanvi','Bot Reyansh','Bot Aadhya'];
+var BOT_AVATARS=['👦','🧑','👨','👩','🧒','👧','🧔','👱‍♀️','👲','🧕'];
+function getCurrentWeekKey(){var n=new Date();var o=new Date(n.getFullYear(),0,1);var w=Math.ceil((((n-o)/86400000)+o.getDay()+1)/7);return n.getFullYear()+'-W'+w;}
+function getMyLBPoints(){try{var s=localStorage.getItem(LB_POINTS_KEY);if(s===null||s===undefined)return 0;var p=parseInt(s,10);if(isNaN(p)||!isFinite(p))return 0;return Math.max(p,0);}catch(e){return 0;}}
+function setMyLBPoints(v){try{localStorage.setItem(LB_POINTS_KEY,String(Math.max(v,0)));}catch(e){}}
+function addLBPoints(n){setMyLBPoints(getMyLBPoints()+n);}
+function getLBBots(){
+    var s=localStorage.getItem(LB_BOTS_KEY),arr=null;
+    if(s){try{arr=JSON.parse(s);if(!Array.isArray(arr)||arr.length!==10)arr=null;}catch(e){arr=null;}}
+    if(!arr){
+        arr=[];
+        for(var i=0;i<10;i++)arr.push({id:'bot_'+i,name:BOT_NAMES[i],avatar:BOT_AVATARS[i],score:40+Math.floor(Math.random()*80)});
+        arr.sort(function(a,b){return b.score-a.score;});
+        localStorage.setItem(LB_BOTS_KEY,JSON.stringify(arr));
+        localStorage.setItem(LB_WEEK_KEY,getCurrentWeekKey());
+        return arr;
+    }
+    var cw=getCurrentWeekKey(),lw=localStorage.getItem(LB_WEEK_KEY)||'';
+    if(lw!==cw){
+        for(var j=0;j<arr.length;j++)arr[j].score=(arr[j].score||0)+50;
+        arr.sort(function(a,b){return b.score-a.score;});
+        localStorage.setItem(LB_BOTS_KEY,JSON.stringify(arr));
+        localStorage.setItem(LB_WEEK_KEY,cw);
+    }
+    return arr;
+}
+function renderLeaderboard(){
+    var le=document.getElementById('leaderboardList'),me=document.getElementById('myRankBox');
+    if(!le)return;
+    var bots=getLBBots(),completed=getCompletedCount();
+    var my={id:'me',name:'YOU',avatar:'🧑',score:getMyLBPoints(),levels:completed};
+    var all=bots.slice();all.push(my);all.sort(function(a,b){return b.score-a.score;});
+    var html='',myRank=-1;
+    for(var i=0;i<all.length;i++){
+        var p=all[i],rank=i+1,isMe=(p.id==='me');
+        if(isMe)myRank=rank;
+        var cls='leaderboard-row';
+        if(rank===1)cls+=' top1';else if(rank===2)cls+=' top2';else if(rank===3)cls+=' top3';
+        if(isMe)cls+=' me';
+        var rd=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
+        html+='<div class="'+cls+'"><div class="leaderboard-rank">'+rd+'</div><div class="leaderboard-avatar">'+p.avatar+'</div><div class="leaderboard-info"><div class="leaderboard-name">'+p.name+(isMe?' (You)':'')+'</div><div class="leaderboard-levels">✅ '+(p.levels||0)+' levels</div></div><div class="leaderboard-score"><div class="leaderboard-score-value">'+p.score+'</div><div class="leaderboard-score-label">PTS</div></div></div>';
+    }
+    le.innerHTML=html;
+    if(myRank>10&&me)me.innerHTML='<div class="leaderboard-mine-box"><div class="leaderboard-rank">'+myRank+'</div><div class="leaderboard-avatar">'+my.avatar+'</div><div class="leaderboard-info"><div class="leaderboard-name">'+my.name+' (You)</div><div class="leaderboard-levels">✅ '+my.levels+' levels</div></div><div class="leaderboard-score"><div class="leaderboard-score-value">'+my.score+'</div><div class="leaderboard-score-label">PTS</div></div></div>';
+    else if(me)me.innerHTML='';
+}
+function openLeaderboard(){if(isProcessing)return;isProcessing=true;initAudio();playClickSound();renderLeaderboard();document.getElementById('leaderboardModalOverlay').classList.add('active');setTimeout(function(){isProcessing=false;},100);}
+function closeLeaderboard(){playClickSound();document.getElementById('leaderboardModalOverlay').classList.remove('active');}
+
+var MISSION_TEMPLATES=[
+    {key:'levels',icon:'🎯',name:'Complete {n} Levels',rewards:[{coins:30,points:2},{coins:50,points:3},{coins:80,points:5}]},
+    {key:'botWins',icon:'🤖',name:'Win {n} Bot Match(es)',rewards:[{coins:40,points:2},{coins:60,points:3},{coins:100,points:5}]},
+    {key:'picMaster',icon:'👑',name:'Complete {n} Pic Master',rewards:[{coins:50,points:3},{coins:80,points:4},{coins:120,points:6}]},
+    {key:'noHint',icon:'🧠',name:'Solve {n} without Hint',rewards:[{coins:30,points:2},{coins:50,points:3},{coins:80,points:4}]},
+    {key:'streak',icon:'🔥',name:'Play {n} Days in a Row',rewards:[{coins:30,points:2},{coins:60,points:3},{coins:100,points:5}]},
+    {key:'coins',icon:'🪙',name:'Earn {n} Coins',rewards:[{coins:20,points:2},{coins:40,points:3},{coins:60,points:4}]},
+    {key:'perfect',icon:'⭐',name:'Perfect: {n} Levels in Row',rewards:[{coins:40,points:3},{coins:70,points:4},{coins:110,points:6}]}
+];
+var MISSION_DAY_SEEDS=[
+    [{key:'levels',target:5,rewardIdx:0},{key:'coins',target:60,rewardIdx:0},{key:'noHint',target:2,rewardIdx:0}],
+    [{key:'botWins',target:1,rewardIdx:0},{key:'levels',target:8,rewardIdx:1},{key:'perfect',target:3,rewardIdx:0}],
+    [{key:'picMaster',target:1,rewardIdx:0},{key:'coins',target:120,rewardIdx:1},{key:'streak',target:3,rewardIdx:0}],
+    [{key:'levels',target:12,rewardIdx:1},{key:'noHint',target:5,rewardIdx:1},{key:'botWins',target:2,rewardIdx:1}],
+    [{key:'perfect',target:5,rewardIdx:1},{key:'coins',target:180,rewardIdx:1},{key:'levels',target:15,rewardIdx:1}],
+    [{key:'picMaster',target:2,rewardIdx:1},{key:'botWins',target:3,rewardIdx:2},{key:'noHint',target:8,rewardIdx:1}],
+    [{key:'levels',target:20,rewardIdx:2},{key:'perfect',target:8,rewardIdx:2},{key:'streak',target:7,rewardIdx:2}]
+];
+function getTodayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function createMissionState(){
+    var st={startDate:getTodayKey(),startTime:Date.now(),currentDay:0,dayStartedAt:Date.now(),days:[]};
+    for(var i=0;i<MISSION_TOTAL_DAYS;i++){
+        var seeds=MISSION_DAY_SEEDS[i],dm=[];
+        for(var j=0;j<seeds.length;j++){
+            var s=seeds[j],tpl=null;
+            for(var k=0;k<MISSION_TEMPLATES.length;k++){if(MISSION_TEMPLATES[k].key===s.key){tpl=MISSION_TEMPLATES[k];break;}}
+            if(!tpl)continue;
+            var rw=tpl.rewards[s.rewardIdx]||tpl.rewards[0];
+            dm.push({key:s.key,icon:tpl.icon,name:tpl.name.replace('{n}',s.target),target:s.target,progress:0,coinsReward:rw.coins,pointsReward:rw.points,claimed:false});
+        }
+        st.days.push({missions:dm,completed:false});
+    }
+    return st;
+}
+function loadMissionState(){
+    var s=safeGetJSON(MISSION_STATE_KEY,null);
+    if(!s||!s.days||!Array.isArray(s.days)||s.days.length!==MISSION_TOTAL_DAYS){missionState=createMissionState();saveMissionState();return;}
+    missionState=s;checkMissionDayAdvance();saveMissionState();
+}
+function saveMissionState(){safeSetJSON(MISSION_STATE_KEY,missionState);}
+function checkMissionDayAdvance(){
+    if(!missionState)return;
+    var now=Date.now(),el=now-(missionState.dayStartedAt||now),dayMs=86400000;
+    if(el>=dayMs&&missionState.currentDay<MISSION_TOTAL_DAYS-1){
+        var dp=Math.floor(el/dayMs),nd=Math.min(missionState.currentDay+dp,MISSION_TOTAL_DAYS-1);
+        if(nd>missionState.currentDay){missionState.currentDay=nd;missionState.dayStartedAt=now;saveMissionState();}
+    }
+}
+function incMissionProgress(key,amt){
+    if(!missionState)loadMissionState();
+    checkMissionDayAdvance();
+    var changed=false;
+    for(var d=0;d<missionState.currentDay+1;d++){
+        var day=missionState.days[d];if(!day)continue;
+        for(var m=0;m<day.missions.length;m++){
+            var mi=day.missions[m];
+            if(mi.key!==key||mi.claimed)continue;
+            var old=mi.progress;
+            mi.progress=Math.min(mi.progress+amt,mi.target);
+            if(mi.progress!==old)changed=true;
+        }
+    }
+    if(changed){saveMissionState();updateMissionBadge();var ov=document.getElementById('missionModalOverlay');if(ov&&ov.classList.contains('active'))renderMissionList();}
+}
+function checkMissionCompletion(){
+    if(!missionState)return;
+    var day=missionState.days[missionState.currentDay];if(!day)return;
+    var all=true;
+    for(var i=0;i<day.missions.length;i++){if(day.missions[i].progress<day.missions[i].target)all=false;}
+    if(all&&!day.completed){day.completed=true;saveMissionState();}
+}
+function updateMissionBadge(){
+    var el=document.getElementById('missionBadge');if(!el)return;
+    if(!missionState)loadMissionState();
+    var c=0,day=missionState.days[missionState.currentDay];
+    if(day){for(var i=0;i<day.missions.length;i++){var m=day.missions[i];if(m.progress>=m.target&&!m.claimed)c++;}}
+    el.textContent=c;
+    if(c>0)el.classList.remove('hidden');else el.classList.add('hidden');
+}
+function renderMissionDays(){
+    var bar=document.getElementById('missionDayBar');if(!bar)return;
+    if(!missionState)loadMissionState();
+    var h='';
+    for(var i=0;i<MISSION_TOTAL_DAYS;i++){
+        var cls='mission-day-chip';
+        if(i===missionState.currentDay)cls+=' today';
+        else if(i<missionState.currentDay)cls+=' done';
+        var day=missionState.days[i];
+        if(day&&day.completed)cls+=' done';
+        h+='<div class="'+cls+'">Day '+(i+1)+'</div>';
+    }
+    bar.innerHTML=h;
+}
+function renderMissionList(){
+    var list=document.getElementById('missionList'),note=document.getElementById('missionTimerNote');
+    if(!list)return;
+    if(!missionState)loadMissionState();
+    var day=missionState.days[missionState.currentDay];
+    if(!day){list.innerHTML='<div class="mission-empty">No missions</div>';return;}
+    var h='';
+    for(var i=0;i<day.missions.length;i++){
+        var m=day.missions[i],done=m.progress>=m.target,cls='mission-card';
+        if(m.claimed)cls+=' claimed';else if(done)cls+=' completed';
+        var pct=Math.min(100,Math.round((m.progress/m.target)*100));
+        h+='<div class="'+cls+'">';
+        if(m.claimed)h+='<div class="mission-status-badge">✓ CLAIMED</div>';
+        else if(done)h+='<div class="mission-status-badge">READY!</div>';
+        h+='<div class="mission-card-header"><div class="mission-icon">'+m.icon+'</div><div class="mission-info"><div class="mission-name">'+m.name+'</div><div class="mission-reward">🪙 +'+m.coinsReward+' Coins & +'+m.pointsReward+' PTS</div></div></div>';
+        h+='<div class="mission-progress-bar"><div class="mission-progress-fill" style="width:'+pct+'%"></div></div>';
+        h+='<div class="mission-progress-text">'+m.progress+' / '+m.target+'</div>';
+        if(done&&!m.claimed)h+='<button class="mission-claim-btn" onclick="claimMission('+missionState.currentDay+','+i+')">🎁 CLAIM REWARD</button>';
+        h+='</div>';
+    }
+    list.innerHTML=h;
+    if(note){
+        var el=Date.now()-(missionState.dayStartedAt||Date.now()),rem=86400000-el;if(rem<0)rem=0;
+        var hrs=Math.floor(rem/3600000),mins=Math.floor((rem%3600000)/60000);
+        var nd=missionState.currentDay+1;
+        note.textContent=nd>=MISSION_TOTAL_DAYS?'🏆 All 7 days completed!':'⏰ Day '+(nd+1)+' unlock in '+hrs+'h '+mins+'m';
+    }
+}
+function claimMission(di,mi){
+    if(isProcessing)return;isProcessing=true;
+    if(!missionState){isProcessing=false;return;}
+    var day=missionState.days[di];if(!day){isProcessing=false;return;}
+    var m=day.missions[mi];if(!m||m.claimed||m.progress<m.target){isProcessing=false;return;}
+    m.claimed=true;
+    coins+=m.coinsReward;
+    setMyLBPoints(getMyLBPoints()+m.pointsReward);
+    if(DOM.scoreDisplay)DOM.scoreDisplay.textContent=coins;
+    var hc=document.getElementById('hsCoinValue');if(hc)hc.textContent=coins;
+    saveGameData();saveMissionState();checkMissionCompletion();
+    playLevelCompleteFanfare();vibrate([50,30,50,30,100]);requestAnimationFrame(spawnConfetti);
+    if(DOM.message){DOM.message.style.color="#00ff88";DOM.message.textContent="🎁 +"+m.coinsReward+" Coins & +"+m.pointsReward+" PTS!";DOM.message.classList.add("bounce");setTimeout(function(){DOM.message.classList.remove("bounce");},300);}
+    renderMissionDays();renderMissionList();updateMissionBadge();
+    setTimeout(function(){isProcessing=false;},100);
+}
+function openMission(){
+    if(isProcessing)return;isProcessing=true;
+    initAudio();playClickSound();
+    loadMissionState();checkMissionDayAdvance();updateMissionBadge();
+    renderMissionDays();renderMissionList();
+    document.getElementById('missionModalOverlay').classList.add('active');
+    setTimeout(function(){isProcessing=false;},100);
+}
+function closeMission(){playClickSound();document.getElementById('missionModalOverlay').classList.remove('active');}
+
+function startLoading(){
+    var lp=0;
+    function update(){
+        if(loadingFinished)return;
+        if(lp<100){
+            var inc=lp<60?(Math.random()*8+4):(Math.random()*5+2);
+            lp=Math.min(lp+inc,100);
+            DOM.loadingBar.style.width=lp+"%";
+            DOM.loadingPercent.textContent=Math.floor(lp)+"%";
+            if(lp<100)loadingTimer=setTimeout(update,80);
+            else finish();
+        }
+    }
+    function finish(){
+        if(loadingFinished)return;
+        if(typeof levels === 'undefined' || !Array.isArray(levels) || levels.length === 0){
+            setTimeout(finish,200);
+            return;
+        }
+        loadingFinished=true;
+        if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+        DOM.startScreen.classList.add("visible");
+        DOM.startScreen.style.display="flex";
+        requestAnimationFrame(function(){
+            DOM.loadingScreen.classList.add("hidden");
+            DOM.loadingScreen.style.display="none";
+            try{initAudio();if(musicEnabled&&!musicPlaying)startBackgroundMusic();}catch(e){}
+            try{loadMissionState();checkMissionDayAdvance();updateMissionBadge();}catch(e){}
+            try{var hc=document.getElementById('hsCoinValue');if(hc)hc.textContent=coins;}catch(e){}
+            showTutorialIfFirstTime();
+            requestWakeLock();
+        });
+    }
+    DOM.loadingBar.style.width="0%";
+    DOM.loadingPercent.textContent="0%";
+    setTimeout(update,120);
+    setTimeout(function(){if(!loadingFinished)finish();},5000);
+}
+
+function openBotSetup(){if(isProcessing)return;isProcessing=true;initAudio();playClickSound();DOM.botSetupOverlay.classList.add("active");setTimeout(function(){isProcessing=false;},100);}
+function closeBotSetup(){playClickSound();DOM.botSetupOverlay.classList.remove("active");}
+function startBotGame(diff){
+    if(isProcessing)return;isProcessing=true;
+    try{goFullscreen();}catch(e){}
+    initAudio();playClickSound();closeBotSetup();
+    botActive=true;botDifficulty=diff;botPlayerScore=0;botBotScore=0;botUsedLevels={};botAnswered=false;botPlayerAnswered=false;picMasterActive=false;
+    DOM.picHud.style.display="none";DOM.failOverlay.classList.remove("active");
+    DOM.startScreen.classList.remove("visible");DOM.startScreen.style.display="none";
+    DOM.gameScreen.classList.add("active");DOM.gameScreen.style.display="flex";
+    DOM.normalHeader.style.display="none";DOM.botScoreboard.style.display="flex";DOM.botHud.style.display="block";DOM.pauseBtn.style.display="flex";
+    DOM.levelIndicator.textContent=diff.toUpperCase()+" | Race to 5";DOM.progressFill.style.width="0%";
+    gameScreenActive=true;updateBotScore();loadBotRound();
+    requestWakeLock();
+    setTimeout(function(){isProcessing=false;},100);
+}
+function loadBotRound(){
+    if(botPlayerScore>=botPointsToWin||botBotScore>=botPointsToWin){finishBotGame();return;}
+    clearBotTimers();botAnswered=false;botPlayerAnswered=false;
+    var att=0,idx;
+    do{idx=Math.floor(Math.random()*levels.length);att++;}while(botUsedLevels[idx]&&att<100);
+    botUsedLevels[idx]=true;botCurrentLevelIdx=idx;
+    var l=levels[idx];
+    if(!l){setTimeout(loadBotRound,100);return;}
+    DOM.p1.setAttribute('data-emoji',l.p[0]);DOM.p2.setAttribute('data-emoji',l.p[1]);DOM.p3.setAttribute('data-emoji',l.p[2]);DOM.p4.setAttribute('data-emoji',l.p[3]);
+    DOM.p1.textContent=l.p[0];DOM.p2.textContent=l.p[1];DOM.p3.textContent=l.p[2];DOM.p4.textContent=l.p[3];
+    DOM.message.textContent="";DOM.message.style.color="#00ffff";DOM.message.textContent="⚡ Fast! Answer first!";
+    for(var i=0;i<picBoxes.length;i++){picBoxes[i].classList.remove("correct-glow");picBoxes[i].classList.remove("wrong-shake");}
+    currentAnswer=[];currentTiles=[];
+    document.getElementById('answerSlots').innerHTML='';
+    document.getElementById('letterTiles').innerHTML='';
+    setupLetterTiles(l.a);
+    botRoundTime=15;DOM.botTimer.textContent=botRoundTime;DOM.botTimer.classList.remove("warning");
+    var lastTick=performance.now();
+    function botTick(now){
+        if(!botActive){rafTimerId=null;return;}
+        if(now-lastTick>=1000){
+            lastTick=now;
+            botRoundTime--;DOM.botTimer.textContent=botRoundTime;
+            if(botRoundTime<=5)DOM.botTimer.classList.add("warning");
+            if(botRoundTime<=0){
+                rafTimerId=null;clearBotTimers();
+                if(!botAnswered&&!botPlayerAnswered){
+                    DOM.message.style.color="#ff9900";
+                    DOM.message.textContent="⏱️ Time up! Next round...";
+                    DOM.botStatus.textContent="⏱️ No one";
+                    setTimeout(function(){loadBotRound();},1000);
+                }
+                return;
+            }
+        }
+        rafTimerId=requestAnimationFrame(botTick);
+    }
+    rafTimerId=requestAnimationFrame(botTick);
+    scheduleBotAnswer();
+}
+function scheduleBotAnswer(){
+    var minT,maxT,rate;
+    if(botDifficulty==='low'){minT=8000;maxT=12000;rate=0.55;}
+    else if(botDifficulty==='medium'){minT=5000;maxT=8000;rate=0.75;}
+    else{minT=3000;maxT=5000;rate=0.88;}
+    var delay=minT+Math.random()*(maxT-minT);
+    DOM.botStatus.textContent="🤔 Thinking...";DOM.botStatus.style.color="#ff00ff";
+    botBotTimer=setTimeout(function(){
+        if(botAnswered||!botActive)return;
+        if(Math.random()<rate){
+            botAnswered=true;botBotScore++;updateBotScore();
+            DOM.botStatus.textContent="✅ Bot Won!";DOM.botStatus.style.color="#00ff88";
+            DOM.message.style.color="#ff00ff";
+            DOM.message.textContent="🤖 Bot got it! Answer: "+levels[botCurrentLevelIdx].a;
+            var correctAns=levels[botCurrentLevelIdx].a;
+            if(DOM.answerSlots){
+                var hh='';
+                for(var ai=0;ai<correctAns.length;ai++){hh+='<div class="answer-slot filled correct-flash">'+correctAns.charAt(ai)+'</div>';}
+                DOM.answerSlots.innerHTML=hh;
+            }
+            for(var gi=0;gi<picBoxes.length;gi++)picBoxes[gi].classList.add("correct-glow");
+            setTimeout(function(){for(var gj=0;gj<picBoxes.length;gj++)picBoxes[gj].classList.remove("correct-glow");},1200);
+            setTimeout(function(){
+                if(botBotScore>=botPointsToWin||botPlayerScore>=botPointsToWin)finishBotGame();
+                else loadBotRound();
+            },2000);
+        }else{
+            DOM.botStatus.textContent="❌ Bot missed! Your turn!";DOM.botStatus.style.color="#ffd700";
+            DOM.message.style.color="#ffd700";
+            DOM.message.textContent="🎯 Bot missed! Your chance - answer now!";
+            currentAnswer=[];
+            for(var ti=0;ti<currentTiles.length;ti++)currentTiles[ti].used=false;
+            renderAnswerSlots();
+            renderLetterTiles();
+            if(!currentTiles||currentTiles.length===0){
+                setupLetterTiles(levels[botCurrentLevelIdx].a);
+            }
+        }
+    },delay);
+}
+function botPlayerAnswerCorrect(){
+    if(!botActive)return;
+    clearBotTimers();botAnswered=true;botPlayerScore++;updateBotScore();
+    DOM.message.style.color="#00ff88";DOM.message.textContent="🎉 You won the point!";
+    playCorrectSound();vibrate([50,30,50,30,100]);
+    for(var i=0;i<picBoxes.length;i++)picBoxes[i].classList.add("correct-glow");
+    var slots=document.querySelectorAll('.answer-slot.filled');
+    for(var s=0;s<slots.length;s++)slots[s].classList.add('correct-flash');
+    setTimeout(function(){
+        for(var j=0;j<picBoxes.length;j++)picBoxes[j].classList.remove("correct-glow");
+        if(botPlayerScore>=botPointsToWin||botBotScore>=botPointsToWin)finishBotGame();else loadBotRound();
+    },1200);
+}
+function updateBotScore(){if(DOM.playerScore)DOM.playerScore.textContent=botPlayerScore;if(DOM.botScore)DOM.botScore.textContent=botBotScore;}
+function clearBotTimers(){
+    if(botBotTimer){clearTimeout(botBotTimer);botBotTimer=null;}
+    if(botRoundTimer){clearInterval(botRoundTimer);botRoundTimer=null;}
+    if(botNoPointsTimer){clearTimeout(botNoPointsTimer);botNoPointsTimer=null;}
+    if(rafTimerId){cancelAnimationFrame(rafTimerId);rafTimerId=null;}
+}
+function finishBotGame(){
+    clearBotTimers();botActive=false;
+    var won=botPlayerScore>=botPointsToWin;
+    var title,icon,color;
+    if(won){title="🏆 YOU WIN!";icon="🎉";color="#00ff88";}
+    else{title="😔 BOT WINS!";icon="🤖";color="#ff00ff";}
+    if(won){
+        coins+=50;DOM.scoreDisplay.textContent=coins;
+        setTimeout(function(){try{saveGameData();}catch(e){}try{addLBPoints(5);}catch(e){}try{incMissionProgress('botWins',1);}catch(e){}try{incMissionProgress('coins',50);}catch(e){}},0);
+    }
+    DOM.completeIcon.textContent=icon;DOM.completeTitle.textContent=title;DOM.completeTitle.style.color=color;
+    DOM.completeAnswer.textContent="Score: You "+botPlayerScore+" - "+botBotScore+" Bot";
+    DOM.completeLevelInfo.textContent=(won?"🏆 +50 Coins & +5 Pts!":"Try again!")+" | "+botDifficulty.toUpperCase();
+    DOM.completeCoins.textContent="🤖 1vBot Mode";
+    DOM.completeButtons.innerHTML='<button class="complete-btn btn-home" onclick="exitBotGame()">🏠 Home</button><button class="complete-btn btn-next" onclick="rematchBot()">🔄 Rematch</button>';
+    DOM.levelCompleteOverlay.classList.add("active");
+    if(won){
+        setTimeout(function(){try{spawnConfetti();}catch(e){}},50);
+        setTimeout(function(){try{playLevelCompleteFanfare();}catch(e){}},120);
+        setTimeout(function(){try{vibrate([50,30,50,30,100]);}catch(e){}},200);
+    }else{
+        setTimeout(function(){try{playWrongSound();}catch(e){}try{vibrate([100,50,100,50,200]);}catch(e){}},30);
+    }
+}
+function rematchBot(){DOM.levelCompleteOverlay.classList.remove("active");startBotGame(botDifficulty);}
+function exitBotGame(){DOM.levelCompleteOverlay.classList.remove("active");botActive=false;clearBotTimers();DOM.botScoreboard.style.display="none";DOM.botHud.style.display="none";DOM.normalHeader.style.display="flex";goToHome();}
+
+function openLevelSelect(){
+    if(isProcessing)return;isProcessing=true;
+    try{goFullscreen();}catch(e){}
+    initAudio();playClickSound();
+    buildLevelGrid();updateLevelStats();
+    DOM.levelSelectOverlay.classList.add('active');
+    setTimeout(function(){var c=document.getElementById('levelCell_current');if(c&&c.scrollIntoView){try{c.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}},200);
+    setTimeout(function(){isProcessing=false;},100);
+}
+function closeLevelSelect(){playClickSound();DOM.levelSelectOverlay.classList.remove('active');}
+function updateLevelStats(){
+    var c=getCompletedCount(),u=Math.min(TOTAL_LEVELS,highestUnlocked+1),l=TOTAL_LEVELS-u;
+    if(DOM.statCompleted)DOM.statCompleted.textContent=c;
+    if(DOM.statUnlocked)DOM.statUnlocked.textContent=u;
+    if(DOM.statLocked)DOM.statLocked.textContent=l;
+}
+function buildLevelGrid(){
+    if(!DOM.levelGrid)return;
+    var h='';
+    for(var i=0;i<TOTAL_LEVELS;i++){
+        var cls='level-cell',c='';
+        if(isLevelCompleted(i)){cls+=' completed';c=String(i+1);}
+        else if(isLevelUnlocked(i)){cls+=' current';c=String(i+1);}
+        else{cls+=' locked';c='🔒';}
+        var id='';
+        if(i===highestUnlocked&&!isLevelCompleted(i))id=' id="levelCell_current"';
+        h+='<div class="'+cls+'"'+id+' data-lvl="'+i+'" onclick="selectLevelFromGrid('+i+')">'+c+'</div>';
+    }
+    DOM.levelGrid.innerHTML=h;
+}
+function selectLevelFromGrid(i){if(!isLevelUnlocked(i))return;if(throttleTap())return;playClickSound();closeLevelSelect();startGameAtLevel(i);}
+
+function startGameAtLevel(i){
+    if(isProcessing)return;isProcessing=true;
+    try{initAudio();}catch(e){}
+    if(musicEnabled&&!musicPlaying)startBackgroundMusic();
+    picMasterActive=false;botActive=false;picHintUsed=false;picSkipUsed=false;
+    DOM.picHud.style.display="none";DOM.botHud.style.display="none";DOM.botScoreboard.style.display="none";
+    DOM.normalHeader.style.display="flex";DOM.failOverlay.classList.remove("active");
+    DOM.startScreen.classList.remove("visible");DOM.startScreen.style.display="none";
+    DOM.gameScreen.classList.add("active");DOM.gameScreen.style.display="flex";
+    gameScreenActive=true;DOM.pauseBtn.style.display="flex";
+    updateButtonStates();
+    currentLevel=i;
+    currentAnswer=[];currentTiles=[];
+    document.getElementById('answerSlots').innerHTML='';
+    document.getElementById('letterTiles').innerHTML='';
+    loadLevel();
+    requestWakeLock();
+    setTimeout(function(){isProcessing=false;},100);
+}
+function loadLevel(){
+    if(currentLevel>=levels.length){showGameCompleteScreen();return;}
+    var l=levels[currentLevel];
+    if(!l){return;}
+    DOM.p1.setAttribute('data-emoji',l.p[0]);DOM.p2.setAttribute('data-emoji',l.p[1]);DOM.p3.setAttribute('data-emoji',l.p[2]);DOM.p4.setAttribute('data-emoji',l.p[3]);
+    DOM.p1.textContent=l.p[0];DOM.p2.textContent=l.p[1];DOM.p3.textContent=l.p[2];DOM.p4.textContent=l.p[3];
+    DOM.levelDisplay.textContent=currentLevel+1;
+    DOM.scoreDisplay.textContent=coins;
+    var hc=document.getElementById('hsCoinValue');if(hc)hc.textContent=coins;
+    DOM.message.textContent="";
+    for(var i=0;i<picBoxes.length;i++){picBoxes[i].classList.remove("correct-glow");picBoxes[i].classList.remove("wrong-shake");}
+    setupLetterTiles(l.a);
+    DOM.progressFill.style.width=((currentLevel+1)/levels.length*100)+"%";
+    DOM.levelIndicator.textContent=(currentLevel+1)+" / "+TOTAL_LEVELS;
+    updateButtonStates();
+}
+function showGameCompleteScreen(){
+    playLevelCompleteFanfare();vibrate([100,50,100,50,200]);
+    DOM.gameScreen.innerHTML='<div style="text-align:center;margin-top:30px;padding:20px;"><h1 style="font-size:5rem;">🎉🏆👑</h1><h2 style="margin:12px 0;font-size:1.5rem;color:#00ffff;">🎊 CONGRATULATIONS! 🎊<br><br>All 200 Levels Completed!</h2><p style="font-size:1.2rem;color:#a0c0ff;margin:8px 0;">Total Coins: '+coins+' 🪙</p><button onclick="location.reload()" style="background:linear-gradient(135deg,#00ffff,#8a2be2);color:#fff;padding:14px 32px;border:none;border-radius:28px;font-size:18px;font-weight:bold;margin-top:24px;cursor:pointer;">🔄 Play Again</button></div>';
+}
+function generateFreshRandomLevels(c){var r=[],u={},a=0;while(r.length<c&&a<200){a++;var i=Math.floor(Math.random()*levels.length);if(!u[i]){u[i]=true;r.push(i);}}return r;}
+function generateHalfAnswerHint(a){try{if(!a||a.length===0)return"_";if(a.length===1)return a;if(a.length===2)return a.charAt(0)+" _";var h=a.charAt(0);for(var i=1;i<a.length-1;i++)h+=" _";h+=" "+a.charAt(a.length-1);return h;}catch(e){return"_";}}
+function updateButtonStates(){
+    if(picMasterActive){if(DOM.hintBtn){DOM.hintBtn.disabled=picHintUsed;DOM.hintBtn.style.opacity=picHintUsed?"0.4":"1";}if(DOM.skipBtn){DOM.skipBtn.disabled=picSkipUsed;DOM.skipBtn.style.opacity=picSkipUsed?"0.4":"1";}}
+    else{if(DOM.hintBtn){DOM.hintBtn.disabled=false;DOM.hintBtn.style.opacity="1";}if(DOM.skipBtn){DOM.skipBtn.disabled=false;DOM.skipBtn.style.opacity="1";}}
+}
+
+function openPause(){if(!gameScreenActive||isProcessing)return;isProcessing=true;initAudio();playClickSound();DOM.pauseOverlay.classList.add("active");if(picMasterActive&&picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}if(botActive)clearBotTimers();setTimeout(function(){isProcessing=false;},100);}
+function resumeGame(){
+    if(isProcessing)return;isProcessing=true;playClickSound();
+    DOM.pauseOverlay.classList.remove("active");
+    if(picMasterActive&&!picTimerInterval&&DOM.failOverlay&&!DOM.failOverlay.classList.contains("active"))picTimerInterval=setInterval(tickPicTimer,1000);
+    if(botActive&&!botAnswered){
+        botRoundTimer=setInterval(function(){
+            botRoundTime--;DOM.botTimer.textContent=botRoundTime;
+            if(botRoundTime<=5)DOM.botTimer.classList.add("warning");
+            if(botRoundTime<=0){clearBotTimers();if(!botAnswered&&!botPlayerAnswered){botAnswered=true;DOM.message.textContent="⏱️ Time up!";setTimeout(function(){loadBotRound();},1000);}}
+        },1000);
+        if(!botBotTimer){
+            botBotTimer=setTimeout(function(){
+                if(botAnswered||!botActive)return;
+                botAnswered=true;
+                var rate=botDifficulty==='low'?0.55:(botDifficulty==='medium'?0.75:0.88);
+                if(Math.random()<rate){
+                    botBotScore++;updateBotScore();DOM.message.textContent="🤖 Bot got it!";clearBotTimers();
+                    for(var gi=0;gi<picBoxes.length;gi++)picBoxes[gi].classList.add("correct-glow");
+                    setTimeout(function(){for(var gj=0;gj<picBoxes.length;gj++)picBoxes[gj].classList.remove("correct-glow");},1200);
+                    setTimeout(function(){if(botBotScore>=botPointsToWin||botPlayerScore>=botPointsToWin)finishBotGame();else loadBotRound();},1500);
+                }else{
+                    DOM.message.textContent="🎯 Bot missed!";
+                    DOM.botStatus.textContent="❌ Bot missed! Your turn!";
+                    DOM.botStatus.style.color="#ffd700";
+                    currentAnswer=[];
+                    for(var ti=0;ti<currentTiles.length;ti++)currentTiles[ti].used=false;
+                    renderAnswerSlots();
+                    renderLetterTiles();
+                    if(!currentTiles||currentTiles.length===0){
+                        setupLetterTiles(levels[botCurrentLevelIdx].a);
+                    }
+                    if(botNoPointsTimer)clearTimeout(botNoPointsTimer);
+                    botNoPointsTimer=setTimeout(function(){
+                        if(!botActive)return;
+                        if(!botPlayerAnswered){
+                            clearBotTimers();
+                            botAnswered=true;
+                            setTimeout(function(){loadBotRound();},800);
+                        }
+                    },8000);
+                }
+            },3000);
+        }
+    }
+    setTimeout(function(){isProcessing=false;},100);
+}
+function goToHomeFromPause(){if(isProcessing)return;isProcessing=true;playClickSound();DOM.pauseOverlay.classList.remove("active");goToHome();setTimeout(function(){isProcessing=false;},100);}
+function tickPicTimer(){picTimer--;if(DOM.picTimer){DOM.picTimer.textContent=picTimer;if(picTimer<=10)DOM.picTimer.classList.add("warning");}if(picTimer<=0){if(picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}picMasterFailed();}}
+
+function openPicMaster(){if(isProcessing)return;isProcessing=true;initAudio();playClickSound();DOM.picModalOverlay.classList.add("active");setTimeout(function(){isProcessing=false;},100);}
+function closePicMaster(){playClickSound();DOM.picModalOverlay.classList.remove("active");}
+function startPicMaster(){
+    if(isProcessing)return;isProcessing=true;
+    try{goFullscreen();}catch(e){}
+    initAudio();playClickSound();closePicMaster();
+    DOM.failOverlay.classList.remove("active");
+    picMasterActive=true;botActive=false;picMasterInternalIndex=0;picTimer=60;picHintUsed=false;picSkipUsed=false;
+    picMasterRandomLevels=generateFreshRandomLevels(3);
+    currentLevel=picMasterRandomLevels[0];
+    DOM.startScreen.classList.remove("visible");DOM.startScreen.style.display="none";
+    DOM.gameScreen.classList.add("active");DOM.gameScreen.style.display="flex";
+    DOM.normalHeader.style.display="flex";DOM.botScoreboard.style.display="none";DOM.botHud.style.display="none";
+    gameScreenActive=true;DOM.pauseBtn.style.display="flex";DOM.picHud.style.display="block";
+    DOM.picTimer.textContent=picTimer;DOM.picTimer.classList.remove("warning");
+    currentAnswer=[];currentTiles=[];
+    document.getElementById('answerSlots').innerHTML='';
+    document.getElementById('letterTiles').innerHTML='';
+    updateButtonStates();loadLevel();
+    if(picTimerInterval)clearInterval(picTimerInterval);
+    picTimerInterval=setInterval(tickPicTimer,1000);
+    requestWakeLock();
+    setTimeout(function(){isProcessing=false;},100);
+}
+function restartPicMaster(){
+    if(isProcessing)return;isProcessing=true;
+    initAudio();playClickSound();
+    DOM.failOverlay.classList.remove("active");
+    picMasterActive=true;picMasterInternalIndex=0;picTimer=60;picHintUsed=false;picSkipUsed=false;
+    picMasterRandomLevels=generateFreshRandomLevels(3);
+    currentLevel=picMasterRandomLevels[0];
+    DOM.gameScreen.classList.add("active");DOM.gameScreen.style.display="flex";gameScreenActive=true;
+    DOM.pauseBtn.style.display="flex";DOM.picHud.style.display="block";
+    DOM.picTimer.textContent=picTimer;DOM.picTimer.classList.remove("warning");
+    currentAnswer=[];currentTiles=[];
+    document.getElementById('answerSlots').innerHTML='';
+    document.getElementById('letterTiles').innerHTML='';
+    updateButtonStates();loadLevel();
+    if(picTimerInterval)clearInterval(picTimerInterval);
+    picTimerInterval=setInterval(tickPicTimer,1000);
+    setTimeout(function(){isProcessing=false;},100);
+}
+function goToHomeFromFail(){if(isProcessing)return;isProcessing=true;playClickSound();DOM.failOverlay.classList.remove("active");goToHome();setTimeout(function(){isProcessing=false;},100);}
+function picMasterFailed(){picMasterActive=false;if(picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}DOM.picHud.style.display="none";playWrongSound();vibrate([100,50,100,50,200]);DOM.failOverlay.classList.add("active");}
+function picMasterComplete(){
+    picMasterActive=false;if(picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}
+    DOM.picHud.style.display="none";
+    coins+=100;DOM.scoreDisplay.textContent=coins;
+    setTimeout(function(){try{saveGameData();}catch(e){}try{addLBPoints(5);}catch(e){}try{incMissionProgress('picMaster',1);}catch(e){}try{incMissionProgress('coins',100);}catch(e){}},0);
+    DOM.completeIcon.textContent="🎉";DOM.completeTitle.textContent="PIC MASTER COMPLETE!";DOM.completeTitle.style.color="#00ff88";
+    DOM.completeAnswer.textContent="All 3 Random Levels Completed!";DOM.completeLevelInfo.textContent="🏆 +100 Coins & +5 Pts!";
+    DOM.completeCoins.textContent="🪙 +100 Coins (Total: "+coins+")";
+    DOM.completeButtons.innerHTML='<button class="complete-btn btn-home" onclick="goToHome()">🏠 Home</button><button class="complete-btn btn-next" onclick="picMasterNextRound()">▶ Next Challenge</button>';
+    DOM.levelCompleteOverlay.classList.add("active");
+    setTimeout(function(){try{spawnConfetti();}catch(e){}},50);
+    setTimeout(function(){try{playLevelCompleteFanfare();}catch(e){}},120);
+    setTimeout(function(){try{vibrate([50,30,50,30,100]);}catch(e){}},200);
+}
+function picMasterNextRound(){DOM.levelCompleteOverlay.classList.remove("active");startPicMaster();}
+function picMasterNextLevel(){DOM.levelCompleteOverlay.classList.remove("active");currentLevel=picMasterRandomLevels[picMasterInternalIndex];loadLevel();}
+
+var AudioContext=window.AudioContext||window.webkitAudioContext;
+var audioCtx=null,masterGain=null,musicGain=null,sfxGain=null,musicPlaying=false,musicEnabled=true,sfxEnabled=true,vibeEnabled=true,musicTimeout=null,musicActive=false;
+function initAudio(){
+    if(!audioCtx){
+        try{
+            audioCtx=new AudioContext();
+            masterGain=audioCtx.createGain();masterGain.gain.value=0.65;masterGain.connect(audioCtx.destination);
+            var d=audioCtx.createDelay(0.25);d.delayTime.value=0.25;
+            var f=audioCtx.createGain();f.gain.value=0.15;
+            d.connect(f);f.connect(d);f.connect(masterGain);
+            musicGain=audioCtx.createGain();musicGain.gain.value=0.25;musicGain.connect(d);musicGain.connect(masterGain);
+            sfxGain=audioCtx.createGain();sfxGain.gain.value=0.35;sfxGain.connect(masterGain);
+        }catch(e){}
+    }
+    if(audioCtx&&audioCtx.state==='suspended'){try{audioCtx.resume();}catch(e){}}
+}
+function playNote(fr,dur,type,gn,vol,st){
+    if(!audioCtx)return;
+    try{
+        var t=st||audioCtx.currentTime;
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type=type||'sine';o.frequency.value=fr;
+        g.gain.setValueAtTime(vol||0.3,t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        o.connect(g);g.connect(gn||sfxGain);
+        o.start(t);o.stop(t+dur+0.05);
+    }catch(e){}
+}
+function playCorrectSound(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{[523,659,784,1047,1319].forEach(function(f,i){playNote(f,0.2,'sine',sfxGain,0.35,audioCtx.currentTime+i*0.08);});}catch(e){}}
+function playWrongSound(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{playNote(180,0.2,'square',sfxGain,0.1);setTimeout(function(){playNote(150,0.25,'square',sfxGain,0.08);},180);}catch(e){}}
+function playHintSound(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{playNote(880,0.08,'sine',sfxGain,0.2);setTimeout(function(){playNote(1100,0.12,'sine',sfxGain,0.18);},80);}catch(e){}}
+function playSkipSound(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{[400,320,240,160].forEach(function(f,i){setTimeout(function(){playNote(f,0.1,'sawtooth',sfxGain,0.08);},i*70);});}catch(e){}}
+function playClickSound(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{playNote(700,0.03,'sine',sfxGain,0.1);}catch(e){}}
+function playLevelCompleteFanfare(){if(!sfxEnabled)return;initAudio();if(!audioCtx)return;try{[523,659,784,1047,1175,1319,1568,1760].forEach(function(f,i){playNote(f,0.35,'sine',sfxGain,0.3,audioCtx.currentTime+i*0.12);});}catch(e){}}
+function vibrate(p){if(vibeEnabled&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
+
+var melodyNotes=[{f:523,t:0.25},{f:659,t:0.25},{f:784,t:0.35},{f:659,t:0.15},{f:523,t:0.25},{f:440,t:0.25},{f:392,t:0.35},{f:440,t:0.15},{f:523,t:0.25},{f:659,t:0.25},{f:784,t:0.35},{f:880,t:0.15},{f:784,t:0.25},{f:659,t:0.25},{f:523,t:0.35},{f:440,t:0.15}];
+var bassNotes=[{f:262,t:0.25},{f:0,t:0.15},{f:262,t:0.25},{f:0,t:0.15},{f:330,t:0.35},{f:0,t:0.15},{f:262,t:0.25},{f:0,t:0.15},{f:262,t:0.25},{f:0,t:0.15},{f:262,t:0.25},{f:0,t:0.15},{f:330,t:0.35},{f:0,t:0.15},{f:349,t:0.25},{f:0,t:0.15}];
+var melIdx=0;
+function playMusicSegment(){
+    if(!musicActive||!musicEnabled||!audioCtx)return;
+    if(audioCtx.state==='suspended'){try{audioCtx.resume();}catch(e){}}
+    var t=audioCtx.currentTime,idx=melIdx%melodyNotes.length,mel=melodyNotes[idx];
+    if(mel.f>0){try{var oM=audioCtx.createOscillator(),gM=audioCtx.createGain();oM.type='triangle';oM.frequency.value=mel.f;gM.gain.setValueAtTime(0,t);gM.gain.linearRampToValueAtTime(0.18,t+0.02);gM.gain.setValueAtTime(0.18,t+mel.t*0.5);gM.gain.exponentialRampToValueAtTime(0.001,t+mel.t);oM.connect(gM);gM.connect(musicGain);oM.start(t);oM.stop(t+mel.t+0.05);}catch(e){}}
+    var b=bassNotes[idx];
+    if(b.f>0){try{var oB=audioCtx.createOscillator(),gB=audioCtx.createGain();oB.type='sine';oB.frequency.value=b.f;gB.gain.setValueAtTime(0,t);gB.gain.linearRampToValueAtTime(0.12,t+0.01);gB.gain.setValueAtTime(0.12,t+b.t*0.5);gB.gain.exponentialRampToValueAtTime(0.001,t+b.t);oB.connect(gB);gB.connect(musicGain);oB.start(t);oB.stop(t+b.t+0.05);}catch(e){}}
+    melIdx++;
+    musicTimeout=setTimeout(playMusicSegment,mel.t*1000);
+}
+function startBackgroundMusic(){if(musicPlaying)return;initAudio();if(!audioCtx)return;musicPlaying=true;musicActive=true;if(DOM.musicToggle)DOM.musicToggle.classList.add("active");melIdx=0;playMusicSegment();}
+function stopBackgroundMusic(){musicPlaying=false;musicActive=false;if(musicTimeout){clearTimeout(musicTimeout);musicTimeout=null;}if(DOM.musicToggle)DOM.musicToggle.classList.remove("active");}
+function toggleMusic(){initAudio();musicEnabled=!musicEnabled;if(musicEnabled)startBackgroundMusic();else stopBackgroundMusic();if(sfxEnabled)playClickSound();}
+
+/* ===== FIXED: spawnConfetti — lighter (12 pieces instead of 20) ===== */
+var confettiTimer=null;
+function spawnConfetti(){
+    var c=DOM.confettiContainer;if(!c)return;
+    if(confettiTimer)clearTimeout(confettiTimer);
+    var h='',cols=['#00ffff','#8a2be2','#ff00ff','#ff0044','#ff9900','#00ff88','#ffcc00','#00ccff','#ff3366','#9900ff'];
+    for(var i=0;i<12;i++){
+        var left=(Math.random()*100),w=(Math.random()*8+6),ht=(Math.random()*8+6),dur=(Math.random()*0.8+0.8),del=(i*0.04);
+        h+='<div class="confetti-piece" style="left:'+left+'%;top:-10px;width:'+w+'px;height:'+ht+'px;background:'+cols[i%cols.length]+';animation-duration:'+dur+'s;animation-delay:'+del+'s"></div>';
+    }
+    c.innerHTML=h;
+    confettiTimer=setTimeout(function(){c.innerHTML='';},1600);
+}
+
+function openAdModal(t){
+    if(isProcessing)return;isProcessing=true;
+    initAudio();playClickSound();adActionType=t;
+    if(t==='hint'){DOM.adModalIcon.textContent='💡';DOM.adModalTitle.textContent='GET HINT';DOM.adModalText.textContent='Use 30 coins to get hint:';}
+    else if(t==='skip'){DOM.adModalIcon.textContent='⏭️';DOM.adModalTitle.textContent='SKIP LEVEL';DOM.adModalText.textContent='Use 30 coins to skip this level:';}
+    DOM.adModalOverlay.classList.add("active");
+    setTimeout(function(){isProcessing=false;},100);
+}
+function closeAdModal(){playClickSound();DOM.adModalOverlay.classList.remove("active");adActionType=null;}
+function payWithCoins(){
+    initAudio();
+    if(coins>=30){
+        coins-=30;DOM.scoreDisplay.textContent=coins;saveGameData();
+        var a=adActionType;closeAdModal();
+        if(a==='hint'){if(picMasterActive)picHintUsed=true;applyHintReward();updateButtonStates();}
+        else if(a==='skip'){if(picMasterActive)picSkipUsed=true;applySkipReward();updateButtonStates();}
+        playClickSound();
+    }else{showToast('😔 Not enough coins!');playWrongSound();closeAdModal();}
+}
+function applyHintReward(){
+    var m=DOM.message;if(!m)return;
+    m.style.color="#ffd700";
+    var fl=correctAnswerWord.charAt(0),ha=generateHalfAnswerHint(correctAnswerWord);
+    m.textContent="💡 "+ha+" — "+levels[currentLevel].h;
+    m.classList.add("bounce");setTimeout(function(){m.classList.remove("bounce");},300);
+    var tiles=document.querySelectorAll('.letter-tile:not(.used)');
+    for(var i=0;i<tiles.length;i++){if(tiles[i].textContent===fl){(function(t){t.classList.add('hint-highlight');setTimeout(function(){t.classList.remove('hint-highlight');},3000);})(tiles[i]);break;}}
+    playHintSound();
+}
+function applySkipReward(){
+    var m=DOM.message;if(!m)return;
+    m.style.color="#ff9900";m.textContent="⏭️ Skipped! Answer: "+levels[currentLevel].a;
+    m.classList.add("bounce");setTimeout(function(){m.classList.remove("bounce");},300);
+    playSkipSound();
+    setTimeout(function(){
+        if(picMasterActive){picMasterInternalIndex++;if(picMasterInternalIndex>=3){picMasterComplete();}else{currentLevel=picMasterRandomLevels[picMasterInternalIndex];currentAnswer=[];currentTiles=[];document.getElementById('answerSlots').innerHTML='';document.getElementById('letterTiles').innerHTML='';loadLevel();}}
+        else{markLevelCompleted(currentLevel);try{incMissionProgress('levels',1);}catch(e){}currentLevel=Math.min(MAX_INDEX,currentLevel+1);loadLevel();}
+    },400);
+}
+function showToast(msg){
+    var now=Date.now();
+    if(now-lastToastTime<TOAST_THROTTLE_MS)return;
+    lastToastTime=now;
+    var m=DOM.message;if(m){m.style.color="#00ff88";m.textContent=msg;m.classList.add("bounce");setTimeout(function(){m.classList.remove("bounce");},300);}
+}
+function showCenterToast(msg,color){
+    var existing=document.getElementById('centerToast');
+    if(existing)existing.remove();
+    var t=document.createElement('div');
+    t.id='centerToast';
+    t.textContent=msg;
+    t.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,rgba(10,30,80,.95),rgba(20,50,120,.95));color:'+(color||'#00ff88')+';padding:16px 24px;border-radius:20px;font-size:.9rem;font-weight:bold;z-index:9999;border:2px solid '+(color||'#00ff88')+';box-shadow:0 0 30px rgba(0,255,136,.5);text-align:center;max-width:85%;animation:bounceIn .3s ease;';
+    document.body.appendChild(t);
+    setTimeout(function(){
+        t.style.transition='opacity .3s ease';
+        t.style.opacity='0';
+        setTimeout(function(){if(t.parentNode)t.remove();},300);
+    },2000);
+}
+function giveHint(){if(botActive)return;if(picMasterActive&&picHintUsed){showToast('💡 Hint already used!');return;}initAudio();openAdModal('hint');}
+function skipLevel(){if(botActive)return;if(picMasterActive&&picSkipUsed){showToast('⏭️ Skip already used!');return;}initAudio();openAdModal('skip');}
+
+function setupLetterTiles(answer){
+    if(!answer||typeof answer!=='string'||answer.trim().length===0)return;
+    correctAnswerWord=answer.toUpperCase().trim();
+    currentAnswer=[];
+    var answerLetters=correctAnswerWord.split('').filter(function(ch){return /[A-Z]/.test(ch);});
+    if(answerLetters.length===0)return;
+    var needCount={};
+    for(var i=0;i<answerLetters.length;i++){needCount[answerLetters[i]]=(needCount[answerLetters[i]]||0)+1;}
+    var tiles=[];
+    for(var ch in needCount){if(!needCount.hasOwnProperty(ch))continue;for(var c=0;c<needCount[ch];c++)tiles.push(ch);}
+    var abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    var extra=Math.random()<0.5?1:2;
+    var safety=0;
+    while(extra>0 && safety<50){safety++;var rl=abc.charAt(Math.floor(Math.random()*26));if(!needCount[rl]){tiles.push(rl);extra--;}}
+    for(var k=tiles.length-1;k>0;k--){var m=Math.floor(Math.random()*(k+1));var tt=tiles[k];tiles[k]=tiles[m];tiles[m]=tt;}
+    currentTiles=tiles.map(function(ch,idx){return {letter:ch,id:idx,used:false};});
+    renderAnswerSlots();
+    renderLetterTiles();
+}
+function renderAnswerSlots(){
+    var c=document.getElementById('answerSlots');
+    if(!c)return;
+    if(!correctAnswerWord||correctAnswerWord.length===0){c.innerHTML='';return;}
+    var h='';
+    for(var i=0;i<correctAnswerWord.length;i++){
+        var l=currentAnswer[i]?currentAnswer[i].letter:'';
+        var cls='answer-slot'+(l?' filled':'');
+        h+='<div class="'+cls+'" data-index="'+i+'">'+l+'</div>';
+    }
+    c.innerHTML=h;
+}
+function renderLetterTiles(){
+    var c=document.getElementById('letterTiles');
+    if(!c)return;
+    if(!currentTiles||currentTiles.length===0){c.innerHTML='';return;}
+    var h='';
+    for(var i=0;i<currentTiles.length;i++){
+        var t=currentTiles[i];
+        var cls='letter-tile'+(t.used?' used':'');
+        h+='<div class="'+cls+'" data-tile-id="'+t.id+'" onclick="selectTile('+t.id+')">'+t.letter+'</div>';
+    }
+    c.innerHTML=h;
+}
+function selectTile(id){
+    if(isProcessing)return;
+    if(throttleTap())return;
+    if(!currentTiles||currentTiles.length===0)return;
+    if(!correctAnswerWord||correctAnswerWord.length===0)return;
+    var t=null;
+    for(var i=0;i<currentTiles.length;i++){if(currentTiles[i].id===id){t=currentTiles[i];break;}}
+    if(!t||t.used)return;
+    if(currentAnswer.length>=correctAnswerWord.length)return;
+    t.used=true;
+    currentAnswer.push(t);
+    playClickSound();vibrate(10);
+    renderAnswerSlots();renderLetterTiles();
+    if(currentAnswer.length===correctAnswerWord.length)setTimeout(checkTilesAnswer,200);
+}
+function removeFromSlot(idx){
+    if(isProcessing)return;
+    if(throttleTap())return;
+    if(!currentAnswer[idx])return;
+    var t=currentAnswer[idx];
+    for(var i=0;i<currentTiles.length;i++){if(currentTiles[i].id===t.id){currentTiles[i].used=false;break;}}
+    currentAnswer.splice(idx,1);
+    playClickSound();vibrate(10);
+    renderAnswerSlots();renderLetterTiles();
+}
+document.addEventListener('click',function(e){var s=e.target.closest?e.target.closest('.answer-slot.filled'):null;if(s){var i=parseInt(s.getAttribute('data-index'),10);if(!isNaN(i))removeFromSlot(i);}});
+
+function checkTilesAnswer(){
+    if(botActive){
+        var uw=currentAnswer.map(function(t){return t.letter;}).join('');
+        if(uw===correctAnswerWord){botPlayerAnswerCorrect();}
+        else{
+            DOM.message.style.color="#ff0044";DOM.message.textContent="❌ Wrong! Try again...";
+            var ws=document.querySelectorAll('.answer-slot.filled');
+            for(var w=0;w<ws.length;w++)ws[w].classList.add('wrong-flash');
+            playWrongSound();vibrate([30,50,30]);
+            isProcessing=true;
+            setTimeout(function(){
+                for(var i=0;i<currentTiles.length;i++)currentTiles[i].used=false;
+                currentAnswer=[];
+                renderAnswerSlots();renderLetterTiles();
+                isProcessing=false;
+            },500);
+        }
+        return;
+    }
+    var uw2=currentAnswer.map(function(t){return t.letter;}).join('');
+    if(uw2===correctAnswerWord){
+        coins+=20;DOM.scoreDisplay.textContent=coins;
+        DOM.message.style.color="#00ff88";DOM.message.textContent="✅ Excellent! +20 Coins & +1 Pts!";
+        DOM.message.classList.add("bounce");setTimeout(function(){DOM.message.classList.remove("bounce");},300);
+        var ss=document.querySelectorAll('.answer-slot.filled');
+        for(var s=0;s<ss.length;s++)ss[s].classList.add('correct-flash');
+        for(var i=0;i<picBoxes.length;i++)picBoxes[i].classList.add("correct-glow");
+        playCorrectSound();vibrate([50,30,50,30,100]);
+        if(!picMasterActive)markLevelCompleted(currentLevel);
+        isProcessing=true;
+        setTimeout(function(){
+            try{addLBPoints(1);}catch(e){}
+            try{incMissionProgress('levels',1);}catch(e){}
+            try{incMissionProgress('coins',20);}catch(e){}
+            try{incMissionProgress('noHint',1);}catch(e){}
+            try{incMissionProgress('perfect',1);}catch(e){}
+        },0);
+        setTimeout(function(){
+            for(var j=0;j<picBoxes.length;j++)picBoxes[j].classList.remove("correct-glow");
+            showLevelComplete();
+            isProcessing=false;
+        },400);
+    }else{
+        DOM.message.style.color="#ff0044";DOM.message.textContent="❌ Wrong! Try again...";
+        var ws2=document.querySelectorAll('.answer-slot.filled');
+        for(var w=0;w<ws2.length;w++)ws2[w].classList.add('wrong-flash');
+        for(var k=0;k<picBoxes.length;k++){(function(b){b.classList.add("wrong-shake");setTimeout(function(){b.classList.remove("wrong-shake");},250);})(picBoxes[k]);}
+        playWrongSound();vibrate([30,50,30]);
+        isProcessing=true;
+        setTimeout(function(){for(var i=0;i<currentTiles.length;i++)currentTiles[i].used=false;currentAnswer=[];renderAnswerSlots();renderLetterTiles();isProcessing=false;},600);
+    }
+}
+
+/* ===== FIXED: showLevelComplete — 4 frames mein spread (lag zero) ===== */
+function showLevelComplete(){
+    var ans=levels[currentLevel].a,ln=currentLevel+1,tc=coins;
+    if(picMasterActive){
+        picMasterInternalIndex++;
+        if(picMasterInternalIndex>=3){picMasterComplete();return;}
+        DOM.completeIcon.textContent="🎉";DOM.completeTitle.style.color="#00ff88";DOM.completeTitle.textContent="LEVEL COMPLETE!";
+        DOM.completeAnswer.textContent="Answer: "+ans;DOM.completeLevelInfo.textContent="PIC Master Challenge";
+        DOM.completeCoins.textContent="🪙 +20 Coins (Total: "+coins+")";
+        DOM.completeButtons.innerHTML='<button class="complete-btn btn-next" onclick="picMasterNextLevel()">▶ Next Level</button>';
+        DOM.levelCompleteOverlay.classList.add("active");
+        setTimeout(function(){try{playCorrectSound();}catch(e){}},60);
+    }else{
+        /* Frame 1: Overlay + text turant dikhao (0ms delay) */
+        markLevelCompleted(currentLevel);
+        DOM.completeIcon.textContent="🎉";DOM.completeTitle.style.color="#00ff88";
+        DOM.completeAnswer.textContent="Answer: "+ans;DOM.completeLevelInfo.textContent="Level "+ln+" Completed";
+        DOM.completeCoins.textContent="🪙 +20 Coins (Total: "+tc+")";DOM.completeTitle.textContent="LEVEL COMPLETE!";
+        DOM.completeButtons.innerHTML='<button class="complete-btn btn-home" onclick="goToHome()">🏠 Home</button><button class="complete-btn btn-next" onclick="goToNextLevel()">▶ Next Level</button>';
+        DOM.levelCompleteOverlay.classList.add("active");
+        /* Frame 2 (+50ms): Confetti spawn */
+        setTimeout(function(){try{spawnConfetti();}catch(e){}},50);
+        /* Frame 3 (+120ms): Fanfare sound */
+        setTimeout(function(){try{playLevelCompleteFanfare();}catch(e){}},120);
+        /* Frame 4 (+200ms): Vibration */
+        setTimeout(function(){try{vibrate([50,30,50,30,100]);}catch(e){}},200);
+    }
+}
+
+function goToHome(){
+    isProcessing=false;
+    if(botActive||botBotTimer||botRoundTimer){clearBotTimers();botActive=false;}
+    DOM.levelCompleteOverlay.classList.remove("active");
+    DOM.pauseOverlay.classList.remove("active");
+    DOM.failOverlay.classList.remove("active");
+    DOM.gameScreen.classList.remove("active");
+    DOM.gameScreen.style.display="none";
+    DOM.startScreen.classList.add("visible");
+    DOM.startScreen.style.display="flex";
+    DOM.pauseBtn.style.display="none";
+    DOM.normalHeader.style.display="flex";
+    DOM.botScoreboard.style.display="none";
+    DOM.botHud.style.display="none";
+    gameScreenActive=false;
+    if(picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}
+    picMasterActive=false;botActive=false;picHintUsed=false;picSkipUsed=false;
+    DOM.picHud.style.display="none";
+    updateButtonStates();
+    playClickSound();
+    saveGameData();
+    try{updateMissionBadge();}catch(e){}
+    try{var hc=document.getElementById('hsCoinValue');if(hc)hc.textContent=coins;}catch(e){}
+    releaseWakeLock();
+}
+function goToNextLevel(){
+    isProcessing=false;DOM.levelCompleteOverlay.classList.remove("active");
+    if(!picMasterActive&&!botActive)currentLevel=Math.min(MAX_INDEX,currentLevel+1);
+    requestAnimationFrame(function(){loadLevel();playClickSound();});
+}
+
+function initDOMCache(){
+    DOM.loadingBar=document.getElementById("loadingBar");DOM.loadingPercent=document.getElementById("loadingPercent");
+    DOM.loadingScreen=document.getElementById("loadingScreen");DOM.startScreen=document.getElementById("startScreen");
+    DOM.gameScreen=document.getElementById("gameScreen");DOM.picModalOverlay=document.getElementById("picModalOverlay");
+    DOM.levelSelectOverlay=document.getElementById("levelSelectOverlay");DOM.botSetupOverlay=document.getElementById("botSetupOverlay");
+    DOM.pauseOverlay=document.getElementById("pauseOverlay");DOM.pauseBtn=document.getElementById("pauseBtn");
+    DOM.picHud=document.getElementById("picHud");DOM.botHud=document.getElementById("botHud");
+    DOM.picTimer=document.getElementById("picTimer");DOM.botTimer=document.getElementById("botTimer");
+    DOM.failOverlay=document.getElementById("failOverlay");DOM.levelCompleteOverlay=document.getElementById("levelCompleteOverlay");
+    DOM.adModalOverlay=document.getElementById("adModalOverlay");DOM.adModalIcon=document.getElementById("adModalIcon");
+    DOM.adModalTitle=document.getElementById("adModalTitle");DOM.adModalText=document.getElementById("adModalText");
+    DOM.scoreDisplay=document.getElementById("score-display");DOM.levelDisplay=document.getElementById("level-display");
+    DOM.message=document.getElementById("message");DOM.progressFill=document.getElementById("progress-fill");
+    DOM.levelIndicator=document.getElementById("level-indicator");DOM.completeTitle=document.getElementById("completeTitle");
+    DOM.completeAnswer=document.getElementById("completeAnswer");DOM.completeLevelInfo=document.getElementById("completeLevelInfo");
+    DOM.completeCoins=document.getElementById("completeCoins");DOM.completeButtons=document.getElementById("completeButtons");
+    DOM.completeIcon=document.querySelector(".complete-icon");DOM.confettiContainer=document.getElementById("confettiContainer");
+    DOM.musicToggle=document.getElementById("musicToggle");DOM.hintBtn=document.getElementById("hintBtn");DOM.skipBtn=document.getElementById("skipBtn");
+    DOM.p1=document.getElementById("p1");DOM.p2=document.getElementById("p2");DOM.p3=document.getElementById("p3");DOM.p4=document.getElementById("p4");
+    DOM.levelGrid=document.getElementById("levelGrid");DOM.levelGridScroll=document.getElementById("levelGridScroll");
+    DOM.statCompleted=document.getElementById("statCompleted");DOM.statUnlocked=document.getElementById("statUnlocked");DOM.statLocked=document.getElementById("statLocked");
+    DOM.normalHeader=document.getElementById("normalHeader");DOM.botScoreboard=document.getElementById("botScoreboard");
+    DOM.playerScore=document.getElementById("playerScore");DOM.botScore=document.getElementById("botScore");DOM.botStatus=document.getElementById("botStatus");
+    DOM.answerSlots=document.getElementById("answerSlots");DOM.letterTiles=document.getElementById("letterTiles");
+    picBoxes=[DOM.p1,DOM.p2,DOM.p3,DOM.p4];
+}
+
+function openAbout(){playClickSound();document.getElementById("aboutModal").classList.add("active");}
+function closeAbout(){playClickSound();document.getElementById("aboutModal").classList.remove("active");}
+function openSettings(){playClickSound();document.getElementById("settingsModal").classList.add("active");}
+function closeSettings(){playClickSound();document.getElementById("settingsModal").classList.remove("active");}
+function toggleSound(){sfxEnabled=!sfxEnabled;document.getElementById("soundToggle").classList.toggle("active",sfxEnabled);if(sfxEnabled)playClickSound();}
+function toggleVibe(){vibeEnabled=!vibeEnabled;document.getElementById("vibeToggle").classList.toggle("active",vibeEnabled);if(vibeEnabled)vibrate(20);}
+function closeTutorial(){document.getElementById('tutorialModal').classList.remove('active');localStorage.setItem('adg_tutorial_seen','1');}
+function showTutorialIfFirstTime(){if(!localStorage.getItem('adg_tutorial_seen')){setTimeout(function(){document.getElementById('tutorialModal').classList.add('active');},1500);}}
+function rateGame(){showCenterToast('⭐ Thank you! Rating coming soon!','#ffd700');}
+function shareGame(){
+    var shareText='Play this amazing word puzzle game 4Pix1Find!';
+    var shareUrl=window.location.href;
+    if(navigator.share && window.location.protocol!=='file:'){
+        navigator.share({title:'4Pix1Find',text:shareText,url:shareUrl}).catch(function(){fallbackShare(shareText + ' ' + shareUrl);});
+    }else{fallbackShare(shareText + ' ' + shareUrl);}
+}
+function fallbackShare(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){showCenterToast('📋 Link copied! Share with friends!','#00ff88');}).catch(function(){prompt('Copy this link:',text);});
+    }else{prompt('Copy this link:',text);}
+}
+function shareScore(){
+    var levelNum=currentLevel+1;
+    var shareText='I completed Level '+levelNum+' in 4Pix1Find! Can you beat me?';
+    var shareUrl=window.location.href;
+    if(navigator.share && window.location.protocol!=='file:'){
+        navigator.share({title:'4Pix1Find',text:shareText,url:shareUrl}).catch(function(){fallbackShare(shareText + ' ' + shareUrl);});
+    }else{fallbackShare(shareText + ' ' + shareUrl);}
+}
+function exportProgress(){var data={coins:coins,completed:completedLevels,highest:highestUnlocked,lb:getMyLBPoints()};var encoded=btoa(JSON.stringify(data));if(navigator.clipboard){navigator.clipboard.writeText(encoded).then(function(){showCenterToast('✅ Progress copied! Save this code safely.','#00ff88');}).catch(function(){prompt('Save this code:',encoded);});}else{prompt('Save this code:',encoded);}}
+function claimDailyReward(){
+    var lastClaim=localStorage.getItem('adg_daily_reward');
+    var today=new Date().toDateString();
+    if(lastClaim===today){showCenterToast('🎁 Already claimed today! Come back tomorrow!','#ff9900');playWrongSound();return;}
+    coins+=10;
+    localStorage.setItem('adg_daily_reward',today);
+    if(DOM.scoreDisplay)DOM.scoreDisplay.textContent=coins;
+    var hc=document.getElementById('hsCoinValue');if(hc)hc.textContent=coins;
+    saveGameData();
+    showCenterToast('🎁 +10 Daily Coins!','#00ff88');
+    playLevelCompleteFanfare();vibrate([50,30,50,30,100]);
+    requestAnimationFrame(spawnConfetti);
+}
+
+var musicAutoStarted=false;
+function autoStartMusicOnInteraction(){if(musicAutoStarted)return;musicAutoStarted=true;try{initAudio();if(musicEnabled&&!musicPlaying)startBackgroundMusic();}catch(e){}document.removeEventListener('touchstart',autoStartMusicOnInteraction);document.removeEventListener('click',autoStartMusicOnInteraction);}
+document.addEventListener('touchstart',autoStartMusicOnInteraction,{passive:true});
+document.addEventListener('click',autoStartMusicOnInteraction);
+
+function initGame(){
+    if(gameInitialized)return;
+    gameInitialized=true;
+    try{
+        if(typeof levels === 'undefined' || !Array.isArray(levels) || levels.length === 0){
+            document.body.innerHTML = '<div style="color:white;text-align:center;padding:40px;font-size:18px;">⚠️ Game loading error. Please refresh.</div>';
+            return;
+        }
+        initDOMCache();
+        loadGameData();
+        try{loadMissionState();}catch(e){}
+        document.getElementById("aboutModal").addEventListener("click",function(e){if(e.target===this)closeAbout();});
+        document.getElementById("settingsModal").addEventListener("click",function(e){if(e.target===this)closeSettings();});
+        document.getElementById("leaderboardModalOverlay").addEventListener("click",function(e){if(e.target===this)closeLeaderboard();});
+        document.getElementById("missionModalOverlay").addEventListener("click",function(e){if(e.target===this)closeMission();});
+        document.addEventListener('contextmenu',function(e){if(e.target.tagName!=='INPUT')e.preventDefault();});
+        startLoading();
+    }catch(e){console.error('Init error:',e);}
+}
+
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",initGame);}else{initGame();}
+
+document.addEventListener('visibilitychange',function(){
+    try{
+        if(document.hidden){
+            if(gameScreenActive){
+                if(picMasterActive&&picTimerInterval){clearInterval(picTimerInterval);picTimerInterval=null;}
+                if(botActive)clearBotTimers();
+            }
+        }else{
+            if(gameScreenActive){
+                if(picMasterActive&&!picTimerInterval&&DOM.failOverlay&&!DOM.failOverlay.classList.contains("active")){
+                    picTimerInterval=setInterval(tickPicTimer,1000);
+                }
+                if(botActive&&!botBotTimer&&!botAnswered){
+                    if(typeof scheduleBotAnswer==='function')scheduleBotAnswer();
+                }
+                requestWakeLock();
+            }
+            try{checkMissionDayAdvance();updateMissionBadge();}catch(e){}
+        }
+    }catch(e){console.error('Visibility error:',e);}
+});
+
+window.addEventListener('focus',function(){requestWakeLock();});
+window.addEventListener('blur',function(){releaseWakeLock();});
+window.addEventListener('orientationchange',function(){setTimeout(function(){if(gameScreenActive)requestWakeLock();},500);});
+</script>
+</body>
+</html>
